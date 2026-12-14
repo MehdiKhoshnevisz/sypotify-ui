@@ -20,24 +20,25 @@
   --k-ring-brand: 0 0 0 4px rgb(30 215 96 / 0.28);
 }
 
-/* Landing tile rows scroll continuously like a train. Each track holds three identical copies and
-   moves by exactly one copy's width (a third of the track), so the loop is seamless and, because the
-   track is wider than the panel at every offset, the background never shows through. */
+/* Landing tile rows scroll continuously like a train. Each track holds four identical copies and
+   moves by exactly one copy's width (a quarter of the track), so the loop is seamless. The travel is
+   centred (-12.5% .. +12.5%) so the track always reaches past both screen edges and the background
+   never shows through. */
 @keyframes landing-scroll-left {
   from {
-    transform: translateX(0);
+    transform: translateX(12.5%);
   }
   to {
-    transform: translateX(-33.3333%);
+    transform: translateX(-12.5%);
   }
 }
 
 @keyframes landing-scroll-right {
   from {
-    transform: translateX(-33.3333%);
+    transform: translateX(-12.5%);
   }
   to {
-    transform: translateX(0);
+    transform: translateX(12.5%);
   }
 }
 
@@ -52,13 +53,6 @@
 
 .landing-track-right {
   animation-name: landing-scroll-right;
-}
-
-/* Desktop: the train under the cursor stops so its tiles can be inspected. */
-@media (hover: hover) and (min-width: 64rem) {
-  .landing-track:hover {
-    animation-play-state: paused;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
