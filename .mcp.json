@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "kashi-ui": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@kashi-ui/mcp"
+      ],
+      "env": {}
+    }
+  }
+}

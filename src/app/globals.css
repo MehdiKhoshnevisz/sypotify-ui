@@ -1,0 +1,113 @@
+@import "@kashi-ui/tailwind";
+@import "tailwindcss";
+@import "@kashi-ui/css";
+
+/* Kashi's body and heading fonts read --k-font-sans; point it at Dastkhat.
+   Declared after kashi.nofont.css (imported earlier in layout.tsx), so this wins. */
+:root {
+  --k-font-sans: var(--font-dastkhat), Tahoma, system-ui, sans-serif;
+}
+
+/* Kashi's brand semantics read these variables (buttons, links, focus rings).
+   Point them at the Spotify palette so components inherit it with no className. */
+:root {
+  --k-bg-brand: var(--color-sp-green);
+  --k-bg-brand-hover: var(--color-sp-green-border);
+  --k-bg-brand-subtle: rgb(30 215 96 / 0.14);
+  --k-text-on-brand: var(--color-sp-on-green);
+  --k-text-brand: var(--color-sp-green);
+  --k-border-brand: var(--color-sp-green);
+  --k-ring-brand: 0 0 0 4px rgb(30 215 96 / 0.28);
+}
+
+/* Landing tile rows scroll continuously like a train. Each track holds three identical copies and
+   moves by exactly one copy's width (a third of the track), so the loop is seamless and, because the
+   track is wider than the panel at every offset, the background never shows through. */
+@keyframes landing-scroll-left {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-33.3333%);
+  }
+}
+
+@keyframes landing-scroll-right {
+  from {
+    transform: translateX(-33.3333%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.landing-track {
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.landing-track-left {
+  animation-name: landing-scroll-left;
+}
+
+.landing-track-right {
+  animation-name: landing-scroll-right;
+}
+
+/* Desktop: the train under the cursor stops so its tiles can be inspected. */
+@media (hover: hover) and (min-width: 64rem) {
+  .landing-track:hover {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-track {
+    animation: none;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-dastkhat), Tahoma, system-ui, sans-serif;
+}
+
+/* Spotify design system (DESIGN.md). Prefixed `sp-` so they never collide with
+   Kashi's semantic tokens (bg-secondary, text-brand, ...). */
+@theme {
+  /* Surfaces: base canvas, cards, interactive fills, hover/alt rows. */
+  --color-sp-base: #121212;
+  --color-sp-surface: #181818;
+  --color-sp-surface-mid: #1f1f1f;
+  --color-sp-card: #252525;
+  --color-sp-card-alt: #272727;
+  --color-sp-light: #eeeeee;
+
+  /* Brand: the only functional accent. */
+  --color-sp-green: #1ed760;
+  --color-sp-green-border: #1db954;
+  --color-sp-on-green: #000000;
+
+  /* Text. */
+  --color-sp-white: #ffffff;
+  --color-sp-near-white: #cbcbcb;
+  --color-sp-secondary: #b3b3b3;
+  --color-sp-negative: #f3727f;
+  --color-sp-warning: #ffa42b;
+  --color-sp-announcement: #539df5;
+
+  /* Borders and separators. */
+  --color-sp-border: #4d4d4d;
+  --color-sp-border-light: #7c7c7c;
+
+  /* Radii: album art 6px, cards 8px, pills 500px, circles 9999px. */
+  --radius-sp-minimal: 2px;
+  --radius-sp-xs: 4px;
+  --radius-sp-sm: 6px;
+  --radius-sp-md: 8px;
+  --radius-sp-pill: 500px;
+  --radius-sp-full: 9999px;
+
+  /* Elevation: hovered cards and dialogs. */
+  --shadow-sp-elevated: rgba(0, 0, 0, 0.3) 0px 8px 8px;
+  --shadow-sp-dialog: rgba(0, 0, 0, 0.5) 0px 8px 24px;
+}
