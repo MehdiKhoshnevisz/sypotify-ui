@@ -101,12 +101,7 @@ async function TileWall() {
           // Raise the hovered row so its enlarged tile draws over the neighbouring rows.
           <div key={rowIndex} className="relative flex lg:hover:z-10">
             <div
-              className={`landing-track flex w-max ${
-                // Rows alternate like trains on parallel tracks: 1st left, 2nd right, and so on.
-                rowIndex % 2 === 0
-                  ? "landing-track-left"
-                  : "landing-track-right"
-              }`}
+              className="landing-track landing-track-right flex w-max"
               style={{ animationDuration: `${duration}s` }}
             >
               {/* Three identical copies, centered; the animation moves exactly one copy's width, so the loop is seamless and the panel stays full. */}
