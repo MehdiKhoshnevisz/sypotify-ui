@@ -96,7 +96,7 @@ async function TileWall() {
   return (
     <div className="absolute inset-0 flex items-center justify-center">
       {/* group/wall: hovering anywhere on the wall dims every tile except the one under the cursor. */}
-      <div className="group/wall flex scale-110 -rotate-[14deg] flex-col gap-1">
+      <div className="group/wall flex scale-110 -rotate-[24deg] flex-col gap-1">
         {durations.map((duration, rowIndex) => (
           // Raise the hovered row so its enlarged tile draws over the neighbouring rows.
           <div key={rowIndex} className="relative flex lg:hover:z-10">
@@ -122,7 +122,7 @@ async function TileWall() {
                       // flips into a Spotify "This Is" cover; the rest of the wall fades to grey.
                       <div
                         key={tileIndex}
-                        className="group/tile relative size-28 shrink-0 overflow-hidden bg-sp-card transition duration-300 ease-out lg:size-40 lg:group-hover/wall:opacity-40 lg:group-hover/wall:grayscale lg:hover:z-10 lg:hover:scale-125 lg:hover:rotate-[14deg] lg:hover:rounded-sp-sm lg:hover:opacity-100! lg:hover:shadow-2xl lg:hover:shadow-black/70 lg:hover:grayscale-0!"
+                        className="group/tile relative size-28 shrink-0 overflow-hidden bg-sp-card transition duration-300 ease-out lg:size-40 lg:group-hover/wall:opacity-40 lg:group-hover/wall:grayscale lg:hover:z-10 lg:hover:scale-125 lg:hover:rotate-[24deg] lg:hover:rounded-sp-sm lg:hover:opacity-100! lg:hover:shadow-2xl lg:hover:shadow-black/70 lg:hover:grayscale-0!"
                       >
                         <Image
                           src={src}
