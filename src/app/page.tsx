@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import { connection } from "next/server";
 import { Button } from "@kashi-ui/react";
@@ -83,17 +84,91 @@ const COVER_COLORS = [
   "#9ef0c9", // mint
 ];
 
-export default async function Home() {
+// The tile wall is randomised per request, so it lives in its own async component behind <Suspense>.
+// That keeps the rest of the page prerendered while this part streams in on each visit.
+async function TileWall() {
   // Opt into per-request rendering so the shuffle below changes on every refresh instead of being baked in at build time.
   await connection();
   const images = shuffle(LANDING_IMAGES);
   const durations = shuffle(ROW_DURATIONS);
-  // One colour per tile slot, so the three copies of a row show the same cover colour for the same artist.
-  const coverColors = Array.from(
-    { length: durations.length * TILES_PER_ROW },
-    () => COVER_COLORS[Math.floor(Math.random() * COVER_COLORS.length)],
-  );
+  const coverColors = shuffle(COVER_COLORS);
 
+  return (
+    <div className="absolute inset-0 flex items-center justify-center">
+      {/* group/wall: hovering anywhere on the wall dims every tile except the one under the cursor. */}
+      <div className="group/wall flex scale-110 -rotate-[14deg] flex-col gap-1">
+        {durations.map((duration, rowIndex) => (
+          // Raise the hovered row so its enlarged tile draws over the neighbouring rows.
+          <div key={rowIndex} className="relative flex lg:hover:z-10">
+            <div
+              className={`landing-track flex w-max ${
+                // Rows alternate like trains on parallel tracks: 1st left, 2nd right, and so on.
+                rowIndex % 2 === 0
+                  ? "landing-track-left"
+                  : "landing-track-right"
+              }`}
+              style={{ animationDuration: `${duration}s` }}
+            >
+              {/* Three identical copies, centered; the animation moves exactly one copy's width, so the loop is seamless and the panel stays full. */}
+              {[0, 1, 2].map((copy) => (
+                <div key={copy} className="flex shrink-0 gap-1 pe-1">
+                  {Array.from({ length: TILES_PER_ROW }, (_, tileIndex) => {
+                    const slot = rowIndex * TILES_PER_ROW + tileIndex;
+                    // Walk the list across the whole wall so every image shows up; wrap when it runs out.
+                    const image = images[slot % images.length];
+                    const src = `/landing/${image}`;
+                    return (
+                      // Desktop hover: the tile lifts, turns upright (undoing the wall's -14deg tilt) and
+                      // flips into a Spotify "This Is" cover; the rest of the wall fades to grey.
+                      <div
+                        key={tileIndex}
+                        className="group/tile relative size-28 shrink-0 overflow-hidden bg-sp-card transition duration-300 ease-out lg:size-40 lg:group-hover/wall:opacity-40 lg:group-hover/wall:grayscale lg:hover:z-10 lg:hover:scale-125 lg:hover:rotate-[14deg] lg:hover:rounded-sp-sm lg:hover:opacity-100! lg:hover:shadow-2xl lg:hover:shadow-black/70 lg:hover:grayscale-0!"
+                      >
+                        <Image
+                          src={src}
+                          alt=""
+                          fill
+                          sizes="(min-width: 1024px) 200px, 112px"
+                          className="object-cover"
+                        />
+                        {/* "This Is" cover: white top half, random colour bottom half, photo in the middle. */}
+                        <div
+                          dir="ltr"
+                          className="pointer-events-none absolute inset-0 hidden flex-col items-center justify-between px-2 pt-2 pb-2 opacity-0 transition-opacity duration-300 lg:flex lg:group-hover/tile:opacity-100"
+                          style={{
+                            background: `linear-gradient(to bottom, #fff 50%, ${coverColors[slot % coverColors.length]} 50%)`,
+                          }}
+                        >
+                          <span className="text-base font-black leading-none tracking-tight text-black">
+                            THIS IS
+                          </span>
+                          <div className="relative aspect-square w-[58%] scale-90 transition-transform duration-500 ease-out lg:group-hover/tile:scale-100">
+                            <Image
+                              src={src}
+                              alt=""
+                              fill
+                              sizes="(min-width: 1024px) 200px, 112px"
+                              className="object-cover rounded"
+                            />
+                          </div>
+                          <span className="line-clamp-1 text-center text-sm font-black leading-tight tracking-tight text-black">
+                            {artistName(image)}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function Home() {
   return (
     // Under dir="rtl" the first flex child sits on the right, so the content comes first in the DOM
     // and the decorative tile wall comes second (on the left).
@@ -141,77 +216,9 @@ export default async function Home() {
         aria-hidden="true"
         className="absolute inset-0 overflow-hidden bg-sp-base lg:relative lg:inset-auto lg:w-1/2"
       >
-        <div className="absolute inset-0 flex items-center justify-center">
-          {/* group/wall: hovering anywhere on the wall dims every tile except the one under the cursor. */}
-          <div className="group/wall flex scale-110 -rotate-[14deg] flex-col gap-1">
-            {durations.map((duration, rowIndex) => (
-              // Raise the hovered row so its enlarged tile draws over the neighbouring rows.
-              <div key={rowIndex} className="relative flex lg:hover:z-10">
-                <div
-                  className={`landing-track flex w-max ${
-                    // Rows alternate like trains on parallel tracks: 1st left, 2nd right, and so on.
-                    rowIndex % 2 === 0
-                      ? "landing-track-left"
-                      : "landing-track-right"
-                  }`}
-                  style={{ animationDuration: `${duration}s` }}
-                >
-                  {/* Three identical copies, centered; the animation moves exactly one copy's width, so the loop is seamless and the panel stays full. */}
-                  {[0, 1, 2].map((copy) => (
-                    <div key={copy} className="flex shrink-0 gap-1 pe-1">
-                      {Array.from({ length: TILES_PER_ROW }, (_, tileIndex) => {
-                        const slot = rowIndex * TILES_PER_ROW + tileIndex;
-                        // Walk the list across the whole wall so every image shows up; wrap when it runs out.
-                        const image = images[slot % images.length];
-                        const src = `/landing/${image}`;
-                        return (
-                          // Desktop hover: the tile lifts, turns upright (undoing the wall's -14deg tilt) and
-                          // flips into a Spotify "This Is" cover; the rest of the wall fades to grey.
-                          <div
-                            key={tileIndex}
-                            className="group/tile relative size-28 shrink-0 overflow-hidden bg-sp-card transition duration-300 ease-out lg:size-40 lg:group-hover/wall:opacity-40 lg:group-hover/wall:grayscale lg:hover:z-10 lg:hover:scale-125 lg:hover:rotate-[14deg] lg:hover:rounded-sp-sm lg:hover:opacity-100! lg:hover:shadow-2xl lg:hover:shadow-black/70 lg:hover:grayscale-0!"
-                          >
-                            <Image
-                              src={src}
-                              alt=""
-                              fill
-                              sizes="(min-width: 1024px) 200px, 112px"
-                              className="object-cover"
-                            />
-                            {/* "This Is" cover: white top half, random colour bottom half, photo in the middle. */}
-                            <div
-                              dir="ltr"
-                              className="pointer-events-none absolute inset-0 hidden flex-col items-center justify-between px-2 pt-2 pb-2 opacity-0 transition-opacity duration-300 lg:flex lg:group-hover/tile:opacity-100"
-                              style={{
-                                background: `linear-gradient(to bottom, #fff 50%, ${coverColors[slot]} 50%)`,
-                              }}
-                            >
-                              <span className="text-base font-black leading-none tracking-tight text-black">
-                                THIS IS
-                              </span>
-                              <div className="relative aspect-square w-[58%] scale-90 transition-transform duration-500 ease-out lg:group-hover/tile:scale-100">
-                                <Image
-                                  src={src}
-                                  alt=""
-                                  fill
-                                  sizes="(min-width: 1024px) 200px, 112px"
-                                  className="object-cover rounded"
-                                />
-                              </div>
-                              <span className="line-clamp-1 text-center text-sm font-black leading-tight tracking-tight text-black">
-                                {artistName(image)}
-                              </span>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+        <Suspense fallback={null}>
+          <TileWall />
+        </Suspense>
         {/* Dark overlay so the text stays readable over the wall on mobile. */}
         <div className="absolute inset-0 bg-sp-base/80 lg:hidden" />
       </section>
