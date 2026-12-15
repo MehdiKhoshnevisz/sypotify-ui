@@ -113,7 +113,7 @@ export function ShareDialog({ open, onOpenChange }: { open: boolean; onOpenChang
       size="md"
       footer={
         <>
-          <Button variant="secondary" shape="pill" onClick={close} disabled={publishing} className="hidden md:inline-flex">
+          <Button variant="secondary" shape="pill" size="xl" onClick={close} disabled={publishing} className="hidden md:inline-flex">
             انصراف
           </Button>
           <Button

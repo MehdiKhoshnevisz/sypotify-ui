@@ -1,8 +1,8 @@
 import { Suspense } from "react";
-import Image from "next/image";
 import { connection } from "next/server";
 import { Button } from "@kashi-ui/react";
 import { LogoMark } from "@/components/logo";
+import { BlurUpImage } from "@/components/blur-up-image";
 
 // Fisher–Yates shuffle, returning a new array.
 function shuffle<T>(items: readonly T[]): T[] {
@@ -85,10 +85,9 @@ async function TileWall() {
                         key={tileIndex}
                         className="relative size-28 shrink-0 overflow-hidden bg-sp-card lg:size-40"
                       >
-                        <Image
+                        <BlurUpImage
                           src={`/landing/${image}`}
                           alt=""
-                          fill
                           sizes="(min-width: 1024px) 200px, 112px"
                           className="object-cover"
                         />
