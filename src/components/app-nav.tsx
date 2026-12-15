@@ -11,7 +11,13 @@ import {
 } from "react";
 import Logo, { LogoMark } from "./logo";
 import { AboutCard } from "./context-panel";
-import { AlbumIcon, HomeIcon, LogoutIcon, ShareMusicIcon, UserIcon } from "./icons";
+import {
+  AlbumIcon,
+  HomeIcon,
+  LogoutIcon,
+  ShareMusicIcon,
+  UserIcon,
+} from "./icons";
 import { useOpenShare } from "./share-provider";
 import { UserAvatar } from "./user-avatar";
 import { useMe } from "@/lib/store";
@@ -27,7 +33,12 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { href: "/home", label: "خانه", icon: HomeIcon, match: (p) => p === "/home" },
-  { href: "/albums", label: "آلبوم‌ها", icon: AlbumIcon, match: (p) => p === "/albums" },
+  {
+    href: "/albums",
+    label: "آلبوم‌ها",
+    icon: AlbumIcon,
+    match: (p) => p === "/albums",
+  },
   {
     href: "/profile",
     label: "پروفایل من",
@@ -56,7 +67,7 @@ function withPath(render: (path: string | null) => ReactNode) {
 export function Sidebar() {
   return (
     // Content-height column, same width as the right-hand cards on desktop.
-    <aside className="sticky top-0 hidden h-dvh w-20 shrink-0 py-6 md:block lg:w-80">
+    <aside className="sticky top-0 hidden h-dvh w-20 shrink-0 py-6 md:block lg:w-72">
       <div className="flex h-full flex-col gap-4">
         <div className="flex min-h-0 flex-1 flex-col rounded-sp-md bg-sp-surface/30 p-3 backdrop-blur-xl lg:p-4">
           <Link
@@ -127,11 +138,11 @@ function SidebarNav({ path }: { path: string | null }) {
       <button
         type="button"
         onClick={openShare}
-        title="اشتراک موسیقی"
+        title="اشتراک آهنگ"
         className="mt-auto flex h-12 items-center justify-center gap-2 rounded-sp-full bg-sp-green px-4 text-sm font-bold text-sp-on-green transition hover:scale-[1.02] hover:bg-sp-green-border active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sp-green/30"
       >
         <ShareMusicIcon size={20} />
-        <span className="hidden lg:inline">اشتراک موسیقی</span>
+        <span className="hidden lg:inline">اشتراک آهنگ</span>
       </button>
     </nav>
   );
@@ -145,11 +156,19 @@ export function MobileHeader() {
     // Plain, not sticky: the logo sits in the centre column and shares a line with the avatar.
     <header className="grid h-14 grid-cols-[1fr_auto_1fr] items-center px-4 md:hidden">
       <span aria-hidden="true" />
-      <Link href="/home" aria-label="سایپوتیفای، خانه" className="flex items-center justify-self-center gap-2">
+      <Link
+        href="/home"
+        aria-label="سایپوتیفای، خانه"
+        className="flex items-center justify-self-center gap-2"
+      >
         <LogoMark className="size-7" />
         <span className="text-lg font-bold tracking-tight">سایپوتیفای</span>
       </Link>
-      <Link href="/profile" aria-label="پروفایل من" className="flex size-10 items-center justify-center justify-self-end rounded-full">
+      <Link
+        href="/profile"
+        aria-label="پروفایل من"
+        className="flex size-10 items-center justify-center justify-self-end rounded-full"
+      >
         <UserAvatar user={me} size="sm" />
       </Link>
     </header>
@@ -188,10 +207,9 @@ function BottomNavBar({ path }: { path: string | null }) {
     <nav
       aria-label="منوی اصلی"
       className={cn(
-        "fixed inset-x-0 bottom-6 z-30 mx-auto flex w-max  items-center justify-between gap-4 rounded-full bg-sp-base/60 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-sp-dialog backdrop-blur-2xl transition-[opacity,transform,visibility] duration-500 ease-spring md:hidden",
-        visible
-          ? "visible translate-y-0 opacity-100"
-          : "invisible translate-y-[150%] opacity-0",
+        "fixed inset-x-0 bottom-4 z-30 mx-auto flex w-max  items-center justify-between gap-2 rounded-full bg-sp-base p-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] border border-sp-surface backdrop-blur-2xl transition-transform duration-300 ease-in-out md:hidden",
+        // Slides fully below the screen (bottom-4 offset plus a margin) and back up. No fade.
+        visible ? "translate-y-0" : "translate-y-[calc(100%+2rem)]",
       )}
     >
       <BottomNavItem item={home} path={path} />
@@ -199,7 +217,7 @@ function BottomNavBar({ path }: { path: string | null }) {
       <button
         type="button"
         onClick={openShare}
-        aria-label="اشتراک موسیقی"
+        aria-label="اشتراک آهنگ"
         className="grid size-12 place-items-center rounded-full bg-sp-green text-sp-on-green shadow-sp-elevated transition active:scale-95"
       >
         <ShareMusicIcon size={22} />
@@ -224,7 +242,7 @@ function BottomNavItem({ item, path }: { item: NavItem; path: string | null }) {
       <span
         className={cn(
           "grid size-12 place-items-center rounded-full transition-colors",
-          active ? "bg-sp-base text-sp-white" : "text-sp-secondary",
+          active ? "bg-sp-surface text-sp-white" : "text-sp-secondary",
         )}
       >
         <Icon size={22} />

@@ -40,6 +40,27 @@ export function UserIcon(props: IconProps) {
   );
 }
 
+export function FollowIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="9.5" cy="8" r="3.5" />
+      <path d="M3 20a6.5 6.5 0 0 1 13 0" />
+      <path d="M19 8v6" />
+      <path d="M16 11h6" />
+    </Svg>
+  );
+}
+
+export function FollowingIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="9.5" cy="8" r="3.5" />
+      <path d="M3 20a6.5 6.5 0 0 1 13 0" />
+      <path d="m16 11 2 2 4-4" />
+    </Svg>
+  );
+}
+
 export function AlbumIcon(props: IconProps) {
   return (
     <Svg {...props}>

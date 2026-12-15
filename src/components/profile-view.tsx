@@ -5,11 +5,11 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button, EmptyState, Skeleton } from "@kashi-ui/react";
 import { EditProfileDialog } from "./edit-profile-dialog";
-import { EditIcon, LogoutIcon, ShareMusicIcon, UserIcon } from "./icons";
+import { EditIcon, FollowIcon, FollowingIcon, LogoutIcon, ShareMusicIcon, UserIcon } from "./icons";
 import { GLASS_CARD, PostCard, PostCardSkeleton } from "./post-card";
 import { useOpenShare } from "./share-provider";
 import { UserAvatar } from "./user-avatar";
-import { isMe, useHydrated, usePosts, useUsers } from "@/lib/store";
+import { isMe, toggleFollow, useHydrated, useIsFollowing, usePosts, useUsers } from "@/lib/store";
 import { fa } from "@/lib/format";
 import type { User } from "@/lib/types";
 
@@ -120,6 +120,41 @@ export function ProfileView({ username }: { username?: string }) {
   );
 }
 
+/** Follow toggle with an icon. Mobile shows the icon only; wider screens add the label. */
+function FollowButton({ userId }: { userId: string }) {
+  const following = useIsFollowing(userId);
+  const Icon = following ? FollowingIcon : FollowIcon;
+  const label = following ? "دنبال می‌کنی" : "دنبال کردن";
+  const variant = following ? "secondary" : "primary";
+
+  return (
+    <>
+      {/* Mobile: icon only. */}
+      <Button
+        variant={variant}
+        shape="pill"
+        size="md"
+        iconOnly
+        aria-label={label}
+        onClick={() => toggleFollow(userId)}
+        className="sm:hidden"
+      >
+        <Icon size={18} />
+      </Button>
+      <Button
+        variant={variant}
+        shape="pill"
+        size="md"
+        onClick={() => toggleFollow(userId)}
+        iconStart={<Icon size={18} />}
+        className="hidden sm:inline-flex"
+      >
+        {label}
+      </Button>
+    </>
+  );
+}
+
 function ProfileHeader({
   user,
   own,
@@ -168,6 +203,7 @@ function ProfileHeader({
             className="rounded-full ring-4 ring-sp-surface [--k-avatar-size:6rem] md:[--k-avatar-size:7rem]"
           />
           <div className="flex gap-2">
+            {!own && <FollowButton userId={user.id} />}
             {own && (
               <>
                 {/* Mobile: icon only. */}

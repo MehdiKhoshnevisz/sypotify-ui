@@ -16,6 +16,8 @@ interface State {
   me: User;
   posts: Post[];
   liked: string[];
+  /** User ids the current user follows. */
+  following: string[];
 }
 
 interface Persisted {
@@ -23,6 +25,8 @@ interface Persisted {
   me: User;
   posts: Post[];
   liked: string[];
+  /** Optional so data saved before follows existed still loads. */
+  following?: string[];
 }
 
 const STORAGE_KEY = "sapotify:v1";
@@ -34,6 +38,7 @@ const SERVER_STATE: State = {
   me: DEFAULT_ME,
   posts: seedPosts(0),
   liked: SEED_LIKED,
+  following: [],
 };
 
 let state: State | null = null;
@@ -45,13 +50,19 @@ function load(): State {
     if (raw) {
       const saved = JSON.parse(raw) as Persisted;
       if (saved.version === 1) {
-        return { hydrated: true, me: saved.me, posts: saved.posts, liked: saved.liked };
+        return {
+          hydrated: true,
+          me: saved.me,
+          posts: saved.posts,
+          liked: saved.liked,
+          following: saved.following ?? [],
+        };
       }
     }
   } catch {
     // Corrupt or blocked storage: fall back to fresh seed data.
   }
-  return { hydrated: true, me: DEFAULT_ME, posts: seedPosts(Date.now()), liked: SEED_LIKED };
+  return { hydrated: true, me: DEFAULT_ME, posts: seedPosts(Date.now()), liked: SEED_LIKED, following: [] };
 }
 
 function getState(): State {
@@ -63,7 +74,13 @@ function getState(): State {
 function setState(next: State): boolean {
   let saved = true;
   try {
-    const persisted: Persisted = { version: 1, me: next.me, posts: next.posts, liked: next.liked };
+    const persisted: Persisted = {
+      version: 1,
+      me: next.me,
+      posts: next.posts,
+      liked: next.liked,
+      following: next.following,
+    };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(persisted));
   } catch {
     saved = false;
@@ -115,6 +132,10 @@ export function useLiked() {
   return useStore((s) => s.liked);
 }
 
+export function useIsFollowing(userId: string) {
+  return useStore((s) => s.following.includes(userId));
+}
+
 /** All users, with the current user's live (editable) profile. */
 export function useUsers(): User[] {
   const me = useMe();
@@ -141,6 +162,17 @@ export function toggleLike(postId: string): boolean {
   const liked = s.liked.includes(postId);
   setState({ ...s, liked: liked ? s.liked.filter((id) => id !== postId) : [...s.liked, postId] });
   return !liked;
+}
+
+/** Returns the new following state for that user. */
+export function toggleFollow(userId: string): boolean {
+  const s = getState();
+  const following = s.following.includes(userId);
+  setState({
+    ...s,
+    following: following ? s.following.filter((id) => id !== userId) : [...s.following, userId],
+  });
+  return !following;
 }
 
 export function publishPost(track: Track, caption: string): Post {
