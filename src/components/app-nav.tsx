@@ -187,7 +187,7 @@ function BottomNavBar({ path }: { path: string | null }) {
     <nav
       aria-label="منوی اصلی"
       className={cn(
-        "fixed inset-x-0 bottom-6 z-30 mx-auto flex w-max  items-center justify-between gap-4 rounded-full bg-sp-base/85 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-sp-dialog backdrop-blur-2xl transition-[opacity,transform,visibility] duration-500 ease-spring md:hidden",
+        "fixed inset-x-0 bottom-6 z-30 mx-auto flex w-max  items-center justify-between gap-4 rounded-full bg-sp-base/60 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-sp-dialog backdrop-blur-2xl transition-[opacity,transform,visibility] duration-500 ease-spring md:hidden",
         visible
           ? "visible translate-y-0 opacity-100"
           : "invisible translate-y-[150%] opacity-0",
