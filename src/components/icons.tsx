@@ -58,6 +58,15 @@ export function PlusIcon(props: IconProps) {
   );
 }
 
+export function LogoutIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M14 4.5H6.5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1H14" />
+      <path d="M10.5 12h10M17.5 8.5 21 12l-3.5 3.5" />
+    </Svg>
+  );
+}
+
 export function HeartIcon({ filled, ...props }: IconProps & { filled?: boolean }) {
   return (
     <Svg {...props} fill={filled ? "currentColor" : "none"}>

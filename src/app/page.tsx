@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Image from "next/image";
 import { connection } from "next/server";
 import { Button } from "@kashi-ui/react";
+import { LogoMark } from "@/components/logo";
 
 // Fisher–Yates shuffle, returning a new array.
 function shuffle<T>(items: readonly T[]): T[] {
@@ -113,8 +114,7 @@ export default function Home() {
       <main className="relative z-10 flex w-full flex-col justify-center px-6 lg:w-1/2 lg:border-e lg:border-white/10 lg:bg-sp-base/90 lg:px-16 lg:backdrop-blur-2xl">
         <div className="mx-auto flex w-full max-w-md flex-col gap-8">
           <div className="flex items-center gap-2 self-start">
-            {/* Logo slot: add the Spotify icon here later. */}
-            <span className="landing-blink w-2 h-2 rounded-full bg-sp-green"></span>
+            <LogoMark className="size-7" />
             <span className="text-lg font-bold">سایپوتیفای</span>
           </div>
 

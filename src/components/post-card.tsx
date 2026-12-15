@@ -11,7 +11,11 @@ import { deletePost, isMe } from "@/lib/store";
 import type { Post, User } from "@/lib/types";
 
 const GLASS_CARD =
-  "rounded-2xl border border-white/[0.07] bg-sp-surface/55 backdrop-blur-xl transition-[background-color,border-color,box-shadow] duration-300";
+  "rounded-sp-md bg-sp-surface/35 backdrop-blur-xl transition-[background-color,box-shadow] duration-300";
+
+/** Post cards are borderless glass surfaces. */
+const POST_CARD =
+  "rounded-sp-md bg-sp-surface/35 backdrop-blur-xl transition-[background-color,box-shadow] duration-300";
 
 /** Deletes a post and offers an undo in the toast. */
 export function deleteWithUndo(postId: string) {
@@ -23,14 +27,20 @@ export function deleteWithUndo(postId: string) {
   });
 }
 
+/** Feed variant: square, edge-to-edge rows, like a timeline. */
+const FLAT_POST_CARD =
+  "rounded-sp-md bg-sp-surface/35 backdrop-blur-xl transition-[background-color,box-shadow] duration-300";
+
 export function PostCard({
   post,
   author,
   priority,
+  flat,
 }: {
   post: Post;
   author: User;
   priority?: boolean;
+  flat?: boolean;
 }) {
   const { track } = post;
   const href = profileHref(author);
@@ -38,7 +48,7 @@ export function PostCard({
 
   return (
     <article
-      className={`sp-rise group/card ${GLASS_CARD} p-4 hover:border-white/[0.12] hover:bg-sp-surface/75 hover:shadow-sp-elevated sm:p-5`}
+      className={`sp-rise group/card ${flat ? FLAT_POST_CARD : POST_CARD} p-4 hover:bg-white/[0.04] hover:shadow-sp-elevated sm:p-5`}
       aria-label={`${author.displayName}: ${track.title} از ${track.artist}`}
     >
       {/* Who shared it */}
@@ -47,7 +57,7 @@ export function PostCard({
           href={href}
           className="shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sp-green/60"
         >
-          <UserAvatar user={author} size="md" />
+          <UserAvatar user={author} size="lg" />
         </Link>
         <div className="min-w-0 flex-1">
           <Link
@@ -57,10 +67,6 @@ export function PostCard({
             {author.displayName}
           </Link>
           <div className="flex items-center gap-1.5 text-xs text-sp-secondary">
-            <span dir="ltr" className="truncate">
-              @{author.username}
-            </span>
-            <span aria-hidden="true">·</span>
             <RelativeTime
               date={new Date(post.createdAt)}
               className="shrink-0"
@@ -89,7 +95,7 @@ export function PostCard({
       )}
 
       {/* The music: the visual focus. The cover's own colours glow softly behind it. */}
-      <div className="relative mt-4 overflow-hidden rounded-xl border border-white/[0.06] bg-sp-base/50">
+      <div className="relative mt-4 overflow-hidden rounded-sp-md bg-sp-base/50">
         {track.cover && (
           <Image
             src={track.cover}
@@ -105,11 +111,11 @@ export function PostCard({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`پخش ${track.title} در اسپاتیفای`}
-            className="group/cover relative w-28 shrink-0 rounded-sp-sm shadow-sp-dialog focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sp-green sm:w-40"
+            className="group/cover relative w-24 shrink-0 rounded-sp-md shadow-sp-dialog focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sp-green sm:w-32"
           >
             <AlbumCover
               track={track}
-              sizes="(min-width: 640px) 160px, 112px"
+              sizes="(min-width: 640px) 128px, 96px"
               priority={priority}
             />
             <span className="absolute bottom-2 end-2 grid size-10 place-items-center rounded-full bg-sp-green text-sp-on-green shadow-sp-elevated transition duration-300 sm:translate-y-2 sm:opacity-0 sm:group-hover/cover:translate-y-0 sm:group-hover/cover:opacity-100 sm:group-focus-visible/cover:translate-y-0 sm:group-focus-visible/cover:opacity-100">
@@ -118,9 +124,6 @@ export function PostCard({
           </a>
 
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="text-[11px] font-bold text-sp-secondary">
-              آهنگ
-            </span>
             <h3 className="line-clamp-2 text-lg font-bold leading-snug sm:text-xl">
               <bdi>{track.title}</bdi>
             </h3>
@@ -130,29 +133,29 @@ export function PostCard({
             <p className="truncate text-xs text-sp-secondary">
               <bdi>{track.album}</bdi>
             </p>
+            <a
+              href={track.spotifyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-auto inline-flex h-8 items-center gap-1.5 self-start rounded-sp-full px-3 text-xs font-bold text-sp-secondary transition-colors hover:bg-white/[0.06] hover:text-sp-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sp-green/60"
+            >
+              باز کردن در Spotify
+              <ExternalIcon size={14} />
+            </a>
           </div>
         </div>
       </div>
 
-      <footer className="mt-3 flex items-center justify-between gap-2">
+      <footer className="mt-3 flex items-center gap-2">
         <LikeButton post={post} />
-        <a
-          href={track.spotifyUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex h-9 items-center gap-1.5 rounded-sp-full px-3 text-sm font-bold text-sp-secondary transition-colors hover:bg-white/[0.06] hover:text-sp-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sp-green/60"
-        >
-          باز کردن در Spotify
-          <ExternalIcon size={16} />
-        </a>
       </footer>
     </article>
   );
 }
 
-export function PostCardSkeleton() {
+export function PostCardSkeleton({ flat }: { flat?: boolean }) {
   return (
-    <div className={`${GLASS_CARD} p-4 sm:p-5`} aria-hidden="true">
+    <div className={`${flat ? FLAT_POST_CARD : POST_CARD} p-4 sm:p-5`} aria-hidden="true">
       <div className="flex items-center gap-3">
         <Skeleton circle width={40} height={40} />
         <div className="flex flex-1 flex-col gap-2">
@@ -161,7 +164,7 @@ export function PostCardSkeleton() {
         </div>
       </div>
       <Skeleton className="mt-4" width="70%" height={12} />
-      <div className="mt-4 flex items-center gap-4 rounded-xl bg-sp-base/50 p-3 sm:p-4">
+      <div className="mt-4 flex items-center gap-4 rounded-sp-md bg-sp-base/50 p-3 sm:p-4">
         <Skeleton className="size-28 shrink-0 sm:size-40" />
         <div className="flex flex-1 flex-col gap-2">
           <Skeleton width="55%" height={16} />

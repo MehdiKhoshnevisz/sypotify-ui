@@ -10,14 +10,13 @@ import { BRAND_MESSAGE } from "@/lib/mock-data";
 import { findUser, isMe, likesFor, useHydrated, useLiked, useMe, usePosts, useUsers } from "@/lib/store";
 import { fa } from "@/lib/format";
 
-const PANEL = "rounded-3xl border border-white/[0.07] bg-sp-surface/45 p-5 backdrop-blur-xl";
+const PANEL = "rounded-sp-md bg-sp-surface/30 p-5 backdrop-blur-xl";
 
 export function ContextPanel() {
   return (
     <aside aria-label="معرفی و پیشنهاد" className="sticky top-0 hidden h-dvh w-80 shrink-0 flex-col gap-4 overflow-y-auto py-8 xl:flex">
       <MiniProfile />
       <FeaturedTrack />
-      <AboutCard />
     </aside>
   );
 }
@@ -37,7 +36,7 @@ function MiniProfile() {
           <p dir="ltr" className="truncate text-end text-xs text-sp-secondary">@{me.username}</p>
         </div>
       </div>
-      <div className="mt-4 flex items-center justify-between rounded-2xl bg-sp-base/50 px-4 py-3 text-sm">
+      <div className="mt-4 flex items-center justify-between rounded-sp-md bg-sp-surface/30 px-4 py-3 text-sm">
         <span className="text-sp-secondary">آهنگ‌های به اشتراک گذاشته</span>
         {hydrated ? <span className="font-bold tabular-nums">{fa(count)}</span> : <Skeleton width={20} height={14} />}
       </div>
@@ -89,7 +88,7 @@ function FeaturedTrack() {
               href={pick.track.spotifyUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="group/cover relative block rounded-sp-sm shadow-sp-dialog"
+              className="group/cover relative block rounded-sp-md shadow-sp-dialog"
               aria-label={`پخش ${pick.track.title} در اسپاتیفای`}
             >
               <AlbumCover track={pick.track} sizes="280px" />
@@ -115,7 +114,8 @@ function FeaturedTrack() {
   );
 }
 
-function AboutCard() {
+/** Short intro to the app. Lives under the sidebar. */
+export function AboutCard() {
   return (
     <section className={PANEL}>
       <h2 className="text-sm font-bold">سایپوتیفای چیه؟</h2>

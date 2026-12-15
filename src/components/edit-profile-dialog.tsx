@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import { Button, Dialog, Input, Textarea, toast } from "@kashi-ui/react";
+import { Button, Input, Textarea, toast } from "@kashi-ui/react";
+import { ResponsiveDialog } from "./responsive-dialog";
 import { CameraIcon, EditIcon } from "./icons";
 import { UserAvatar } from "./user-avatar";
 import { updateProfile } from "@/lib/store";
@@ -93,7 +94,7 @@ export function EditProfileDialog({
   const preview = { displayName: displayName.trim() || me.displayName, avatar };
 
   return (
-    <Dialog
+    <ResponsiveDialog
       open={open}
       onOpenChange={onOpenChange}
       title="ویرایش پروفایل"
@@ -101,7 +102,7 @@ export function EditProfileDialog({
       size="sm"
       footer={
         <>
-          <Button variant="secondary" shape="pill" onClick={() => onOpenChange(false)} disabled={saving}>
+          <Button variant="secondary" shape="pill" onClick={() => onOpenChange(false)} disabled={saving} className="hidden md:inline-flex">
             انصراف
           </Button>
           <Button variant="primary" shape="pill" onClick={() => onSubmit()} loading={saving} disabled={processing}>
@@ -169,6 +170,6 @@ export function EditProfileDialog({
           maxRows={6}
         />
       </form>
-    </Dialog>
+    </ResponsiveDialog>
   );
 }

@@ -38,12 +38,15 @@
 
 /* ---------- App (feed, profile) ---------- */
 
-/* Soft lighting behind the app: a faint green glow by the sidebar and a white one opposite.
-   Kept very low so album art stays the only real colour on screen. */
+/* Soft lighting behind the app: a green glow by the sidebar and a white one opposite.
+   Kept gentle so album art stays the main colour on screen. */
 .sp-ambient {
   background:
-    radial-gradient(60rem 40rem at 100% -10%, color-mix(in srgb, var(--color-sp-green) 9%, transparent), transparent 70%),
-    radial-gradient(50rem 36rem at 0% 110%, rgb(255 255 255 / 0.045), transparent 70%),
+    radial-gradient(
+      60rem 40rem at 100% -10%,
+      color-mix(in srgb, var(--color-sp-green) 9%, transparent),
+      transparent 70%
+    ),
     var(--color-sp-base);
 }
 
@@ -183,10 +186,10 @@
 @theme {
   /* Surfaces: base canvas, cards, interactive fills, hover/alt rows. */
   --color-sp-base: #121212;
-  --color-sp-surface: #181818;
-  --color-sp-surface-mid: #1f1f1f;
-  --color-sp-card: #252525;
-  --color-sp-card-alt: #272727;
+  --color-sp-surface: #242424;
+  --color-sp-surface-mid: #2c2c2c;
+  --color-sp-card: #363636;
+  --color-sp-card-alt: #383838;
   --color-sp-light: #eeeeee;
 
   /* Brand: the only functional accent. */
@@ -217,4 +220,24 @@
   /* Elevation: hovered cards and dialogs. */
   --shadow-sp-elevated: rgba(0, 0, 0, 0.3) 0px 8px 8px;
   --shadow-sp-dialog: rgba(0, 0, 0, 0.5) 0px 8px 24px;
+}
+
+/* Mobile bottom sheets (ResponsiveDialog): full screen width and the darkest surface. */
+.k-sheet.k-sheet {
+  --k-dialog-width: 100vw;
+  /* The browser's modal <dialog> default caps width at 100% minus a few px; lift that cap. */
+  inline-size: 100vw;
+  max-inline-size: 100vw;
+  margin-inline: 0;
+  background: var(--color-sp-base);
+}
+
+/* No divider above the sheet's footer buttons. */
+.k-sheet.k-sheet .k-sheet__footer {
+  border-block-start: 0;
+}
+
+/* Desktop dialogs: darkest surface, same as the mobile sheets. */
+.k-dialog.k-dialog {
+  background: var(--color-sp-base);
 }

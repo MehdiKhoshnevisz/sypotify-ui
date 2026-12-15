@@ -2,12 +2,11 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Dialog, Input, Skeleton, Textarea, toast } from "@kashi-ui/react";
-import { AlbumCover } from "./album-cover";
+import { Button, Input, Textarea, toast } from "@kashi-ui/react";
+import { ResponsiveDialog } from "./responsive-dialog";
 import { LinkIcon, ShareMusicIcon } from "./icons";
-import { UserAvatar } from "./user-avatar";
 import { SAMPLE_TRACKS, parseSpotifyTrackLink, resolveTrack, sampleLink } from "@/lib/spotify";
-import { publishPost, useMe } from "@/lib/store";
+import { publishPost } from "@/lib/store";
 import type { Track } from "@/lib/types";
 
 const CAPTION_MAX = 280;
@@ -23,7 +22,6 @@ type Lookup =
 type Resolved = { trackId: string; track: Track } | { trackId: string; failed: true };
 
 export function ShareDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
-  const me = useMe();
   const router = useRouter();
   const [url, setUrl] = useState("");
   const [caption, setCaption] = useState("");
@@ -106,7 +104,7 @@ export function ShareDialog({ open, onOpenChange }: { open: boolean; onOpenChang
         : undefined;
 
   return (
-    <Dialog
+    <ResponsiveDialog
       open={open}
       onOpenChange={(next) => (next ? onOpenChange(true) : close())}
       title="اشتراک آهنگ"
@@ -115,12 +113,13 @@ export function ShareDialog({ open, onOpenChange }: { open: boolean; onOpenChang
       size="md"
       footer={
         <>
-          <Button variant="secondary" shape="pill" onClick={close} disabled={publishing}>
+          <Button variant="secondary" shape="pill" onClick={close} disabled={publishing} className="hidden md:inline-flex">
             انصراف
           </Button>
           <Button
             variant="primary"
             shape="pill"
+            size="xl"
             onClick={() => onSubmit()}
             loading={publishing}
             loadingLabel="در حال انتشار"
@@ -187,49 +186,9 @@ export function ShareDialog({ open, onOpenChange }: { open: boolean; onOpenChang
           maxRows={6}
         />
 
-        <section aria-labelledby="share-preview-title" className="flex flex-col gap-2">
-          <h3 id="share-preview-title" className="text-sm font-bold text-sp-near-white">
-            پیش‌نمایش
-          </h3>
-          <div aria-live="polite" aria-busy={lookup.status === "loading"}>
-            {lookup.status === "ready" ? (
-              <div className="sp-rise flex items-center gap-4 rounded-xl border border-white/[0.07] bg-sp-base/60 p-3">
-                <AlbumCover track={lookup.track} sizes="88px" className="w-22 shrink-0" />
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <div className="flex items-center gap-2 text-xs text-sp-secondary">
-                    <UserAvatar user={me} size="xs" />
-                    <span className="truncate">{me.displayName}</span>
-                  </div>
-                  <p className="truncate font-bold"><bdi>{lookup.track.title}</bdi></p>
-                  <p className="truncate text-sm text-sp-secondary"><bdi>{lookup.track.artist} · {lookup.track.album}</bdi></p>
-                  {caption.trim() && (
-                    <p dir="auto" className="line-clamp-2 text-xs leading-5 text-sp-near-white">{caption}</p>
-                  )}
-                </div>
-              </div>
-            ) : lookup.status === "loading" ? (
-              <div className="flex items-center gap-4 rounded-xl border border-white/[0.07] bg-sp-base/60 p-3">
-                <Skeleton width={88} height={88} />
-                <div className="flex flex-1 flex-col gap-2">
-                  <Skeleton width="60%" height={14} />
-                  <Skeleton width="40%" height={12} />
-                </div>
-                <span className="sr-only">در حال پیدا کردن آهنگ</span>
-              </div>
-            ) : (
-              <div className="flex items-center gap-3 rounded-xl border border-dashed border-white/15 p-4 text-sm text-sp-secondary">
-                <ShareMusicIcon size={22} className="shrink-0" />
-                لینک رو که بذاری، آهنگ اینجا نشون داده می‌شه.
-              </div>
-            )}
-          </div>
-          <p className="text-[11px] leading-5 text-sp-secondary">
-            این نسخه به اسپاتیفای وصل نیست؛ اطلاعات آهنگ نمونه‌ست ولی لینک خودت توی پست می‌مونه.
-          </p>
-        </section>
         {/* Lets Enter in the link field submit the form. */}
         <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
       </form>
-    </Dialog>
+    </ResponsiveDialog>
   );
 }

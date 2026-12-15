@@ -18,10 +18,14 @@ export function Feed() {
       <Composer />
 
       {!hydrated ? (
-        <div className="flex flex-col gap-4" aria-busy="true" aria-label="در حال بارگذاری">
-          <PostCardSkeleton />
-          <PostCardSkeleton />
-          <PostCardSkeleton />
+        <div
+          className="flex flex-col"
+          aria-busy="true"
+          aria-label="در حال بارگذاری"
+        >
+          <PostCardSkeleton flat />
+          <PostCardSkeleton flat />
+          <PostCardSkeleton flat />
         </div>
       ) : posts.length === 0 ? (
         <EmptyState
@@ -36,13 +40,13 @@ export function Feed() {
           }
         />
       ) : (
-        <ul className="flex flex-col gap-4">
+        <ul className="flex flex-col gap-2">
           {posts.map((post, i) => {
             const author = findUser(users, post.userId);
             if (!author) return null;
             return (
               <li key={post.id}>
-                <PostCard post={post} author={author} priority={i < 2} />
+                <PostCard post={post} author={author} priority={i < 2} flat />
               </li>
             );
           })}
@@ -60,7 +64,7 @@ function Composer() {
     <button
       type="button"
       onClick={openShare}
-      className={`${GLASS_CARD} group flex w-full items-center gap-3 p-3 text-start hover:border-white/[0.12] hover:bg-sp-surface/75 sm:p-4`}
+      className="group sticky top-4 z-20 flex w-full items-center gap-3 rounded-3xl bg-sp-surface/35 p-3 text-start shadow-sp-elevated backdrop-blur-xl transition-[background-color,box-shadow] duration-300 hover:bg-sp-surface/55 sm:p-4 md:top-4"
     >
       <UserAvatar user={me} size="md" />
       <span className="flex h-11 flex-1 items-center rounded-sp-full bg-sp-base/60 px-4 text-sm text-sp-secondary transition-colors group-hover:text-sp-near-white">
