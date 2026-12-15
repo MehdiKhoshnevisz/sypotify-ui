@@ -11,7 +11,7 @@ import {
 } from "react";
 import Logo, { LogoMark } from "./logo";
 import { AboutCard } from "./context-panel";
-import { HomeIcon, LogoutIcon, ShareMusicIcon, UserIcon } from "./icons";
+import { AlbumIcon, HomeIcon, LogoutIcon, ShareMusicIcon, UserIcon } from "./icons";
 import { useOpenShare } from "./share-provider";
 import { UserAvatar } from "./user-avatar";
 import { useMe } from "@/lib/store";
@@ -27,6 +27,7 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { href: "/home", label: "خانه", icon: HomeIcon, match: (p) => p === "/home" },
+  { href: "/albums", label: "آلبوم‌ها", icon: AlbumIcon, match: (p) => p === "/albums" },
   {
     href: "/profile",
     label: "پروفایل من",
@@ -181,7 +182,7 @@ function useBottomNavVisible() {
 function BottomNavBar({ path }: { path: string | null }) {
   const openShare = useOpenShare();
   const visible = useBottomNavVisible();
-  const [home, profile] = NAV;
+  const [home, albums, profile] = NAV;
 
   return (
     <nav
@@ -194,6 +195,7 @@ function BottomNavBar({ path }: { path: string | null }) {
       )}
     >
       <BottomNavItem item={home} path={path} />
+      <BottomNavItem item={albums} path={path} />
       <button
         type="button"
         onClick={openShare}

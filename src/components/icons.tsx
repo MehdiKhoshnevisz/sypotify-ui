@@ -40,6 +40,15 @@ export function UserIcon(props: IconProps) {
   );
 }
 
+export function AlbumIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="12" r="2.5" />
+    </Svg>
+  );
+}
+
 export function ShareMusicIcon(props: IconProps) {
   return (
     <Svg {...props}>
