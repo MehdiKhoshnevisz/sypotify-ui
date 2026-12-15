@@ -134,6 +134,8 @@ export default function Home() {
               size="xl"
               shape="pill"
               block
+              // No auth in the MVP: this enters the app with the sample account.
+              href="/home"
               iconEnd={
                 // Icon slot: add the Spotify icon here later.
                 <span aria-hidden="true" className="size-6" />

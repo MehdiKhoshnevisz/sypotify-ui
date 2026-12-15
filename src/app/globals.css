@@ -20,6 +20,98 @@
   --k-ring-brand: 0 0 0 4px rgb(30 215 96 / 0.28);
 }
 
+/* Kashi's surfaces (dialogs, toasts, inputs, skeletons) read these. Point them at the same
+   three-tier charcoal so Kashi components sit on the Spotify palette instead of Kashi's own greys. */
+:root {
+  --k-bg-primary: var(--color-sp-base);
+  --k-bg-secondary: var(--color-sp-surface);
+  --k-bg-tertiary: var(--color-sp-surface-mid);
+  --k-bg-elevated: var(--color-sp-surface);
+  --k-bg-muted: var(--color-sp-surface-mid);
+  --k-bg-raised: var(--color-sp-card);
+  --k-text-secondary: var(--color-sp-near-white);
+  --k-text-tertiary: var(--color-sp-secondary);
+  --k-input-bg: var(--color-sp-surface-mid);
+  --k-toast-bg: var(--color-sp-card);
+  --k-dialog-backdrop: rgb(0 0 0 / 0.6);
+}
+
+/* ---------- App (feed, profile) ---------- */
+
+/* Soft lighting behind the app: a faint green glow by the sidebar and a white one opposite.
+   Kept very low so album art stays the only real colour on screen. */
+.sp-ambient {
+  background:
+    radial-gradient(60rem 40rem at 100% -10%, color-mix(in srgb, var(--color-sp-green) 9%, transparent), transparent 70%),
+    radial-gradient(50rem 36rem at 0% 110%, rgb(255 255 255 / 0.045), transparent 70%),
+    var(--color-sp-base);
+}
+
+/* New posts and cards rise in gently. */
+@keyframes sp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sp-rise {
+  animation: sp-rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Heart pops when a post is liked. */
+@keyframes sp-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.sp-pop {
+  animation: sp-pop 0.35s ease-out;
+}
+
+/* Equalizer bars on the featured card: a quiet "now playing" cue. */
+@keyframes sp-eq {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.sp-eq > span {
+  transform-origin: bottom;
+  animation: sp-eq 1.1s ease-in-out infinite;
+}
+
+.sp-eq > span:nth-child(2) {
+  animation-delay: -0.4s;
+}
+
+.sp-eq > span:nth-child(3) {
+  animation-delay: -0.8s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-rise,
+  .sp-pop,
+  .sp-eq > span {
+    animation: none;
+  }
+}
+
 /* Landing tile rows scroll continuously like a train. Each track holds four identical copies and
    moves by exactly one copy's width (a quarter of the track), so the loop is seamless. The travel is
    centred (-12.5% .. +12.5%) so the track always reaches past both screen edges and the background
