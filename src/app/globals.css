@@ -61,6 +61,27 @@
   }
 }
 
+/* Logo dot fades out and back in with a green glow that swells and fades with it. */
+@keyframes landing-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+.landing-blink {
+  animation: landing-blink 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-blink {
+    animation: none;
+  }
+}
+
 @theme inline {
   --font-sans: var(--font-dastkhat), Tahoma, system-ui, sans-serif;
 }

@@ -114,6 +114,7 @@ export default function Home() {
         <div className="mx-auto flex w-full max-w-md flex-col gap-8">
           <div className="flex items-center gap-2 self-start">
             {/* Logo slot: add the Spotify icon here later. */}
+            <span className="landing-blink w-2 h-2 rounded-full bg-sp-green"></span>
             <span className="text-lg font-bold">سایپوتیفای</span>
           </div>
 
