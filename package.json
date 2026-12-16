@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@kashi-ui/css": "^2.32.3",
+    "@kashi-ui/icons": "^2.34.0",
     "@kashi-ui/react": "^2.32.3",
     "@kashi-ui/tailwind": "^2.32.3",
     "next": "16.5.1",

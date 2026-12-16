@@ -15,6 +15,7 @@ import {
   AlbumIcon,
   FriendsIcon,
   HomeIcon,
+  InviteIcon,
   LogoutIcon,
   ShareMusicIcon,
   UserIcon,
@@ -51,6 +52,13 @@ const NAV: NavItem[] = [
     label: "پروفایل من",
     icon: UserIcon,
     match: (p) => p === "/profile",
+  },
+  // Sidebar only; on mobile it's reached from the friends page.
+  {
+    href: "/invite",
+    label: "دعوت از دوستان",
+    icon: InviteIcon,
+    match: (p) => p === "/invite",
   },
 ];
 

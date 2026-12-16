@@ -72,6 +72,25 @@ export function FriendsIcon(props: IconProps) {
   );
 }
 
+export function SendIcon(props: IconProps) {
+  return (
+    // Paper plane pointing to the start side, so it reads as "send" in RTL.
+    <Svg {...props}>
+      <path d="M3.5 11.5 20 4l-7.5 16.5-2-7z" />
+      <path d="m10.5 13.5 4-4" />
+    </Svg>
+  );
+}
+
+export function InviteIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <rect x="3" y="5.5" width="18" height="13" rx="2" />
+      <path d="m3.5 7 8.5 6 8.5-6" />
+    </Svg>
+  );
+}
+
 export function AlbumIcon(props: IconProps) {
   return (
     <Svg {...props}>
