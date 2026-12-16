@@ -3,13 +3,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { Button, EmptyState, Skeleton } from "@kashi-ui/react";
+import { Button, EmptyState, Skeleton, Tab, TabList, TabPanel, Tabs } from "@kashi-ui/react";
 import { EditProfileDialog } from "./edit-profile-dialog";
-import { EditIcon, FollowIcon, FollowingIcon, LogoutIcon, ShareMusicIcon, UserIcon } from "./icons";
+import { FollowButton } from "./follow-button";
+import { FriendsList } from "./friends-list";
+import { EditIcon, LogoutIcon, ShareMusicIcon, UserIcon } from "./icons";
 import { GLASS_CARD, PostCard, PostCardSkeleton } from "./post-card";
 import { useOpenShare } from "./share-provider";
 import { UserAvatar } from "./user-avatar";
-import { isMe, toggleFollow, useHydrated, useIsFollowing, usePosts, useUsers } from "@/lib/store";
+import { isMe, useHydrated, usePosts, useUsers } from "@/lib/store";
 import { fa } from "@/lib/format";
 import type { User } from "@/lib/types";
 
@@ -67,46 +69,63 @@ export function ProfileView({ username }: { username?: string }) {
         }}
       />
 
-      <section aria-labelledby="profile-tracks" className="flex flex-col gap-4">
-        <h2 id="profile-tracks" className="text-lg font-bold">
-          {own ? "آهنگ‌هایی که به اشتراک گذاشتی" : "آهنگ‌های به اشتراک گذاشته"}
-        </h2>
+      <Tabs defaultValue="tracks" variant="pill">
+        <TabList aria-label="بخش‌های پروفایل">
+          <Tab value="tracks">آهنگ‌ها</Tab>
+          <Tab value="friends">دوستان</Tab>
+        </TabList>
 
-        {!hydrated ? (
-          <div className="flex flex-col gap-4" aria-busy="true">
-            <PostCardSkeleton />
-            <PostCardSkeleton />
-          </div>
-        ) : userPosts.length === 0 ? (
-          <EmptyState
-            className={GLASS_CARD}
-            icon={<ShareMusicIcon size={28} />}
-            title={
-              own ? "هنوز آهنگی به اشتراک نذاشتی" : "هنوز آهنگی اینجا نیست"
-            }
-            description={
+        <TabPanel value="tracks" className="pt-4">
+          <section aria-label={own ? "آهنگ‌هایی که به اشتراک گذاشتی" : "آهنگ‌های به اشتراک گذاشته"} className="flex flex-col gap-4">
+            {!hydrated ? (
+              <div className="flex flex-col gap-4" aria-busy="true">
+                <PostCardSkeleton />
+                <PostCardSkeleton />
+              </div>
+            ) : userPosts.length === 0 ? (
+              <EmptyState
+                className={GLASS_CARD}
+                icon={<ShareMusicIcon size={28} />}
+                title={
+                  own ? "هنوز آهنگی به اشتراک نذاشتی" : "هنوز آهنگی اینجا نیست"
+                }
+                description={
+                  own
+                    ? "اولین آهنگت رو بذار تا بقیه بدونن این روزا چی گوش می‌دی."
+                    : `${user.displayName} هنوز آهنگی به اشتراک نذاشته.`
+                }
+                actions={
+                  own && (
+                    <Button variant="primary" shape="pill" onClick={openShare}>
+                      اشتراک آهنگ
+                    </Button>
+                  )
+                }
+              />
+            ) : (
+              <ul className="flex flex-col gap-4">
+                {userPosts.map((post, i) => (
+                  <li key={post.id}>
+                    <PostCard post={post} author={user} priority={i < 2} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </TabPanel>
+
+        <TabPanel value="friends" className="pt-4">
+          <FriendsList
+            userId={user.id}
+            emptyTitle={own ? "هنوز کسی رو دنبال نکردی" : "هنوز دوستی اینجا نیست"}
+            emptyDescription={
               own
-                ? "اولین آهنگت رو بذار تا بقیه بدونن این روزا چی گوش می‌دی."
-                : `${user.displayName} هنوز آهنگی به اشتراک نذاشته.`
-            }
-            actions={
-              own && (
-                <Button variant="primary" shape="pill" onClick={openShare}>
-                  اشتراک آهنگ
-                </Button>
-              )
+                ? "پروفایل بقیه رو از توی فید باز کن و دنبالشون کن."
+                : `${user.displayName} هنوز کسی رو دنبال نکرده.`
             }
           />
-        ) : (
-          <ul className="flex flex-col gap-4">
-            {userPosts.map((post, i) => (
-              <li key={post.id}>
-                <PostCard post={post} author={user} priority={i < 2} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+        </TabPanel>
+      </Tabs>
 
       {own && (
         <EditProfileDialog
@@ -117,41 +136,6 @@ export function ProfileView({ username }: { username?: string }) {
         />
       )}
     </div>
-  );
-}
-
-/** Follow toggle with an icon. Mobile shows the icon only; wider screens add the label. */
-function FollowButton({ userId }: { userId: string }) {
-  const following = useIsFollowing(userId);
-  const Icon = following ? FollowingIcon : FollowIcon;
-  const label = following ? "دنبال می‌کنی" : "دنبال کردن";
-  const variant = following ? "secondary" : "primary";
-
-  return (
-    <>
-      {/* Mobile: icon only. */}
-      <Button
-        variant={variant}
-        shape="pill"
-        size="md"
-        iconOnly
-        aria-label={label}
-        onClick={() => toggleFollow(userId)}
-        className="sm:hidden"
-      >
-        <Icon size={18} />
-      </Button>
-      <Button
-        variant={variant}
-        shape="pill"
-        size="md"
-        onClick={() => toggleFollow(userId)}
-        iconStart={<Icon size={18} />}
-        className="hidden sm:inline-flex"
-      >
-        {label}
-      </Button>
-    </>
   );
 }
 

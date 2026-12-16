@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { CURRENT_USER_ID, DEFAULT_ME, SEED_LIKED, USERS, seedPosts } from "./mock-data";
+import { CURRENT_USER_ID, DEFAULT_ME, SEED_FOLLOWING, SEED_LIKED, SEED_MY_FOLLOWING, USERS, seedPosts } from "./mock-data";
 import type { Post, Track, User } from "./types";
 
 /**
@@ -38,7 +38,7 @@ const SERVER_STATE: State = {
   me: DEFAULT_ME,
   posts: seedPosts(0),
   liked: SEED_LIKED,
-  following: [],
+  following: SEED_MY_FOLLOWING,
 };
 
 let state: State | null = null;
@@ -62,7 +62,7 @@ function load(): State {
   } catch {
     // Corrupt or blocked storage: fall back to fresh seed data.
   }
-  return { hydrated: true, me: DEFAULT_ME, posts: seedPosts(Date.now()), liked: SEED_LIKED, following: [] };
+  return { hydrated: true, me: DEFAULT_ME, posts: seedPosts(Date.now()), liked: SEED_LIKED, following: SEED_MY_FOLLOWING };
 }
 
 function getState(): State {
@@ -134,6 +134,15 @@ export function useLiked() {
 
 export function useIsFollowing(userId: string) {
   return useStore((s) => s.following.includes(userId));
+}
+
+const NO_IDS: string[] = [];
+
+/** The users someone follows: the current user's live list, or the sample list for anyone else. */
+export function useFollowingOf(userId: string): User[] {
+  const ids = useStore((s) => (userId === CURRENT_USER_ID ? s.following : (SEED_FOLLOWING[userId] ?? NO_IDS)));
+  const users = useUsers();
+  return ids.flatMap((id) => users.find((u) => u.id === id) ?? []);
 }
 
 /** All users, with the current user's live (editable) profile. */

@@ -176,6 +176,18 @@ export const SEED_POSTS: SeedPost[] = [
 /** Posts the current user has liked on first visit, so the feed doesn't start blank. */
 export const SEED_LIKED = ["p-2", "p-6"];
 
+/** Who the current user follows on a fresh visit. */
+export const SEED_MY_FOLLOWING = ["u-negar", "u-kaveh"];
+
+/** Who each sample user follows. Fixed in the MVP; comes from the API later. */
+export const SEED_FOLLOWING: Record<string, string[]> = {
+  "u-negar": ["u-melika", "u-parastoo", CURRENT_USER_ID],
+  "u-kaveh": ["u-saman", CURRENT_USER_ID],
+  "u-melika": ["u-negar", "u-parastoo"],
+  "u-saman": ["u-kaveh", "u-negar", "u-melika"],
+  "u-parastoo": [],
+};
+
 /**
  * Tracks the share dialog can "find" for a pasted link while there is no Spotify API.
  * `sampleId` entries are offered as one-click sample links in the dialog.

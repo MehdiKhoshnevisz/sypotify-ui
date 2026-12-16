@@ -13,6 +13,7 @@ import Logo, { LogoMark } from "./logo";
 import { AboutCard } from "./context-panel";
 import {
   AlbumIcon,
+  FriendsIcon,
   HomeIcon,
   LogoutIcon,
   ShareMusicIcon,
@@ -38,6 +39,12 @@ const NAV: NavItem[] = [
     label: "آلبوم‌ها",
     icon: AlbumIcon,
     match: (p) => p === "/albums",
+  },
+  {
+    href: "/friends",
+    label: "دوستان",
+    icon: FriendsIcon,
+    match: (p) => p === "/friends",
   },
   {
     href: "/profile",
@@ -201,7 +208,7 @@ function useBottomNavVisible() {
 function BottomNavBar({ path }: { path: string | null }) {
   const openShare = useOpenShare();
   const visible = useBottomNavVisible();
-  const [home, albums, profile] = NAV;
+  const [home, albums, friends, profile] = NAV;
 
   return (
     <nav
@@ -222,6 +229,7 @@ function BottomNavBar({ path }: { path: string | null }) {
       >
         <ShareMusicIcon size={22} />
       </button>
+      <BottomNavItem item={friends} path={path} />
       <BottomNavItem item={profile} path={path} />
     </nav>
   );
