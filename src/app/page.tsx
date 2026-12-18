@@ -122,8 +122,9 @@ export default function Home() {
               اینجا موسیقی ما رو به هم وصل می‌کنه.
             </h1>
             <p className="text-sm leading-normal text-sp-secondary lg:text-base">
-              موسیقی گوش کن، سلیقه‌تو به اشتراک بذار و آدم‌های جدید پیدا کن.
-              اینجا جمع فارسی‌زبون شنونده‌های اسپاتیفایه.
+              یه جمع از ایرانی‌هایی که عاشق موسیقی‌ان و اسپاتیفای گوش می‌دن.
+              آهنگ‌هات رو به اشتراک بذار، سلیقه بقیه رو کشف کن و با دوستای جدید
+              آشنا شو.
             </p>
           </div>
 
@@ -134,7 +135,7 @@ export default function Home() {
               shape="pill"
               block
               // No auth in the MVP: this enters the app with the sample account.
-              href="/home"
+              href="/auth/spotify/login"
               iconEnd={
                 // Icon slot: add the Spotify icon here later.
                 <span aria-hidden="true" className="size-6" />
@@ -143,8 +144,7 @@ export default function Home() {
               ورود با اسپاتیفای
             </Button>
             <p className="text-center text-xs leading-normal text-sp-secondary">
-              این نسخهٔ نمایشیه؛ فعلاً با یه حساب نمونه وارد می‌شی و به
-              اسپاتیفای وصل نمی‌شه.
+              با حساب اسپاتیفای خودت وارد شو و به جمع ما بپیوند
             </p>
           </div>
         </div>
