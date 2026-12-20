@@ -2,52 +2,98 @@
 @import "tailwindcss";
 @import "@kashi-ui/css";
 
-/* Kashi's body and heading fonts read --k-font-sans; point it at Dastkhat.
-   Declared after kashi.nofont.css (imported earlier in layout.tsx), so this wins. */
-:root {
-  --k-font-sans: var(--font-dastkhat), Tahoma, system-ui, sans-serif;
+@theme {
+  --color-sp-base: oklch(14.5% .009 165);
+  --color-sp-sidebar: oklch(16.5% .011 165);
+  --color-sp-surface: oklch(18.5% .01 165);
+  --color-sp-popover: oklch(20.5% .012 165);
+  --color-sp-surface-mid: oklch(23.5% .014 165);
+  --color-sp-card: oklch(25% .025 158);
+  --color-sp-hover: oklch(27% .025 158);
+  --color-sp-green: oklch(82% .205 145);
+  --color-sp-green-border: oklch(77% .205 145);
+  --color-sp-on-green: oklch(19% .035 155);
+  --color-sp-white: oklch(96% .008 155);
+  --color-sp-near-white: oklch(90% .01 155);
+  --color-sp-secondary: oklch(68% .016 160);
+  --color-sp-negative: #f3727f;
+  --color-sp-border: oklch(34% .018 160 / .6);
+  --color-sp-border-light: oklch(34% .018 160 / .7);
+  --radius-sp-md: .75rem;
+  --radius-sp-full: 9999px;
+  --shadow-sp-elevated: 0 18px 50px -30px oklch(3% .01 165 / .9);
+  --shadow-sp-dialog: 0 8px 24px rgb(0 0 0 / .5);
+  --shadow-sp-brand: 0 10px 30px -12px oklch(82% .205 145 / .45);
 }
 
-/* Kashi's brand semantics read these variables (buttons, links, focus rings).
-   Point them at the Spotify palette so components inherit it with no className. */
 :root {
+  color-scheme: dark;
+  /* The Kashi stylesheet already provides the variable Vazirmatn font. */
+  --k-font-sans: Vazirmatn, Tahoma, Arial, sans-serif;
   --k-bg-brand: var(--color-sp-green);
   --k-bg-brand-hover: var(--color-sp-green-border);
-  --k-bg-brand-subtle: rgb(30 215 96 / 0.14);
+  --k-bg-brand-subtle: oklch(82% .205 145 / .12);
   --k-text-on-brand: var(--color-sp-on-green);
   --k-text-brand: var(--color-sp-green);
   --k-border-brand: var(--color-sp-green);
-  --k-ring-brand: 0 0 0 4px rgb(30 215 96 / 0.28);
-}
-
-/* Kashi's surfaces (dialogs, toasts, inputs, skeletons) read these. Point them at the same
-   three-tier charcoal so Kashi components sit on the Spotify palette instead of Kashi's own greys. */
-:root {
+  --k-ring-brand: 0 0 0 4px oklch(82% .205 145 / .28);
   --k-bg-primary: var(--color-sp-base);
   --k-bg-secondary: var(--color-sp-surface);
   --k-bg-tertiary: var(--color-sp-surface-mid);
-  --k-bg-elevated: var(--color-sp-surface);
+  --k-bg-elevated: var(--color-sp-popover);
   --k-bg-muted: var(--color-sp-surface-mid);
   --k-bg-raised: var(--color-sp-card);
+  --k-bg-hover: var(--color-sp-hover);
+  --k-text-primary: var(--color-sp-white);
   --k-text-secondary: var(--color-sp-near-white);
   --k-text-tertiary: var(--color-sp-secondary);
+  --k-border-primary: var(--color-sp-border);
+  --k-border-secondary: var(--color-sp-border);
+  --k-border-input: var(--color-sp-border-light);
   --k-input-bg: var(--color-sp-surface-mid);
   --k-toast-bg: var(--color-sp-card);
-  --k-dialog-backdrop: rgb(0 0 0 / 0.6);
+  --k-dialog-backdrop: rgb(0 0 0 / .6);
+  --k-radius-lg: .5rem;
+  --k-radius-xl: .75rem;
+  --k-radius-2xl: 1rem;
+  --k-btn-font-weight: 700;
+  /* Persian text reads small at Latin sizes: lift the small steps and scale the rest slightly. */
+  --k-text-scale: 1.05;
+  --k-text-xs: 0.8125rem;
+  --k-text-sm: 0.9375rem;
 }
 
-/* ---------- App (feed, profile) ---------- */
+body {
+  font-size: 1rem;
+  line-height: 1.5;
+  /* Painted once over the viewport; without these the glow tiled every screen height while scrolling. */
+  background-image: radial-gradient(circle at 85% -10%, oklch(82% .205 145 / .06), transparent 32%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
 
-/* Soft lighting behind the app: a green glow by the sidebar and a white one opposite.
-   Kept gentle so album art stays the main colour on screen. */
-.sp-ambient {
-  background:
-    radial-gradient(
-      60rem 40rem at 100% -10%,
-      color-mix(in srgb, var(--color-sp-green) 9%, transparent),
-      transparent 70%
-    ),
-    var(--color-sp-base);
+@layer base {
+  button:enabled { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-sp-green); outline-offset: 3px; }
+}
+
+@layer components {
+  .sp-panel {
+    @apply rounded-3xl border border-sp-border bg-sp-surface shadow-sp-elevated;
+  }
+  .sp-feature {
+    background: radial-gradient(circle at 12% 8%, oklch(82% .205 145 / .12), transparent 42%),
+      linear-gradient(145deg, var(--color-sp-surface), var(--color-sp-base));
+  }
+  .sp-label {
+    @apply flex items-center gap-2 text-xs font-bold text-sp-green;
+  }
+  .sp-symbol {
+    @apply grid shrink-0 place-items-center rounded-xl bg-brand-subtle text-sp-green;
+  }
+  .sp-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-sp-green text-sm font-extrabold text-sp-on-green shadow-sp-brand transition-transform motion-safe:hover:-translate-y-0.5;
+  }
 }
 
 /* New posts and cards rise in gently. */
@@ -115,121 +161,14 @@
   }
 }
 
-/* Landing tile rows scroll continuously like a train. Each track holds four identical copies and
-   moves by exactly one copy's width (a quarter of the track), so the loop is seamless. The travel is
-   centred (-12.5% .. +12.5%) so the track always reaches past both screen edges and the background
-   never shows through. */
-@keyframes landing-scroll-left {
-  from {
-    transform: translateX(12.5%);
-  }
-  to {
-    transform: translateX(-12.5%);
-  }
-}
-
-@keyframes landing-scroll-right {
-  from {
-    transform: translateX(-12.5%);
-  }
-  to {
-    transform: translateX(12.5%);
-  }
-}
-
-.landing-track {
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-}
-
-.landing-track-left {
-  animation-name: landing-scroll-left;
-}
-
-.landing-track-right {
-  animation-name: landing-scroll-right;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .landing-track {
-    animation: none;
-  }
-}
-
-/* Logo dot fades out and back in with a green glow that swells and fades with it. */
-@keyframes landing-blink {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0;
-  }
-}
-
-.landing-blink {
-  animation: landing-blink 1.5s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .landing-blink {
-    animation: none;
-  }
-}
-
-@theme inline {
-  --font-sans: var(--font-dastkhat), Tahoma, system-ui, sans-serif;
-}
-
-/* Spotify design system (DESIGN.md). Prefixed `sp-` so they never collide with
-   Kashi's semantic tokens (bg-secondary, text-brand, ...). */
-@theme {
-  /* Surfaces: base canvas, cards, interactive fills, hover/alt rows. */
-  --color-sp-base: #121212;
-  --color-sp-surface: #242424;
-  --color-sp-surface-mid: #2c2c2c;
-  --color-sp-card: #363636;
-  --color-sp-card-alt: #383838;
-  --color-sp-light: #eeeeee;
-
-  /* Brand: the only functional accent. */
-  --color-sp-green: #1ed760;
-  --color-sp-green-border: #1db954;
-  --color-sp-on-green: #000000;
-
-  /* Text. */
-  --color-sp-white: #ffffff;
-  --color-sp-near-white: #cbcbcb;
-  --color-sp-secondary: #b3b3b3;
-  --color-sp-negative: #f3727f;
-  --color-sp-warning: #ffa42b;
-  --color-sp-announcement: #539df5;
-
-  /* Borders and separators. */
-  --color-sp-border: #4d4d4d;
-  --color-sp-border-light: #7c7c7c;
-
-  /* Radii: album art 6px, cards 8px, pills 500px, circles 9999px. */
-  --radius-sp-minimal: 2px;
-  --radius-sp-xs: 4px;
-  --radius-sp-sm: 6px;
-  --radius-sp-md: 8px;
-  --radius-sp-pill: 500px;
-  --radius-sp-full: 9999px;
-
-  /* Elevation: hovered cards and dialogs. */
-  --shadow-sp-elevated: rgba(0, 0, 0, 0.3) 0px 8px 8px;
-  --shadow-sp-dialog: rgba(0, 0, 0, 0.5) 0px 8px 24px;
-}
-
-/* Mobile bottom sheets (ResponsiveDialog): full screen width and the darkest surface. */
+/* Mobile bottom sheets (ResponsiveDialog): full screen width and a raised surface. */
 .k-sheet.k-sheet {
   --k-dialog-width: 100vw;
   /* The browser's modal <dialog> default caps width at 100% minus a few px; lift that cap. */
   inline-size: 100vw;
   max-inline-size: 100vw;
   margin-inline: 0;
-  background: var(--color-sp-base);
+  background: var(--color-sp-popover);
 }
 
 /* No divider above the sheet's footer buttons. */
@@ -237,7 +176,7 @@
   border-block-start: 0;
 }
 
-/* Desktop dialogs: darkest surface, same as the mobile sheets. */
+/* Desktop dialogs: use the same surface as the mobile sheets. */
 .k-dialog.k-dialog {
-  background: var(--color-sp-base);
+  background: var(--color-sp-popover);
 }
