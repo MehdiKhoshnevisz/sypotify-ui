@@ -98,7 +98,7 @@ export function InviteCard() {
           <UserAvatar user={me} size="sm" className="shrink-0" />
           <div className="flex min-w-0 flex-col gap-2 rounded-2xl rounded-es-sm bg-sp-base/70 p-4">
             {hydrated ? (
-              <p className="whitespace-pre-line text-[15px] leading-7 text-sp-near-white">
+              <p className="whitespace-pre-line text-base leading-7 text-sp-near-white">
                 {message}
               </p>
             ) : (

@@ -1,167 +1,104 @@
-import { Suspense } from "react";
-import { connection } from "next/server";
-import { Button } from "@kashi-ui/react";
-import { LogoMark } from "@/components/logo";
-import { BlurUpImage } from "@/components/blur-up-image";
+import Link from "next/link";
+import { IconActivity, IconArrowLeft, IconBroadcast, IconCheck, IconMusicNote, IconSparkles, IconWaveform } from "@kashi-ui/icons/react";
+import { FriendsIcon } from "@/components/icons";
+import { FeaturedListener } from "@/components/listener-card";
+import Logo from "@/components/logo";
+import { UserAvatar, profileHref } from "@/components/user-avatar";
+import { fa } from "@/lib/format";
+import { listeners } from "@/lib/listeners";
 
-// Fisher–Yates shuffle, returning a new array.
-function shuffle<T>(items: readonly T[]): T[] {
-  const result = [...items];
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-  return result;
-}
-
-// Every image in public/landing. Add a filename here when a new image is dropped into that folder.
-const LANDING_IMAGES = [
-  "adele.jpeg",
-  "anathema.jpeg",
-  "archive.jpeg",
-  "ariana-grande.jpeg",
-  "bahram.jpeg",
-  "behnam-bani.jpeg",
-  "billie-eilish.jpeg",
-  "coldplay.jpeg",
-  "dorcci.jpeg",
-  "drake.jpeg",
-  "dua-lipa.jpeg",
-  "ebi.jpeg",
-  "ghomeyshi.jpg",
-  "hayede.jpeg",
-  "lana-del-ray.jpeg",
-  "mohsen-yegane.jpeg",
-  "park.jpeg",
-  "pink-floyd.jpeg",
-  "pishro.jpeg",
-  "radiohead.jpeg",
-  "shadmehr.jpeg",
-  "sorena.jpg",
-  "theweekend.jpeg",
-  "yas.jpeg",
-  "zedbazi.jpeg",
-  "tataloo.jpeg",
-  "rammstein.jpeg",
-  "hans-zimmer.jpeg",
-  "aaron.jpeg",
-  "anima.jpeg",
-  "crows-in-the-rain.jpeg",
+const steps = [
+  { icon: IconBroadcast, title: "سلیقه‌ات را بشناسیم", text: "هنرمندهای مشترک، نقطهٔ شروع پیشنهادهاست." },
+  { icon: IconActivity, title: "آدم‌های فعال را ببین", text: "پیشنهادهایی که این روزها واقعاً همراهند." },
+  { icon: IconMusicNote, title: "با موسیقی آشنا شوید", text: "آهنگ‌ها مسیر شروع گفتگو را کوتاه می‌کنند." },
 ];
-
-// Speeds (seconds per loop) for each row. Shuffled on every request so the rows feel different each refresh.
-// 11 rows: enough for the tilted wall to cover a full desktop screen corner to corner.
-const ROW_DURATIONS = [40, 46, 36, 50, 42, 38, 44, 48, 34, 52, 45];
-
-// Larger than the visible panel so the rotated, swaying wall never shows empty edges.
-const TILES_PER_ROW = 7;
-
-// The tile wall is randomised per request, so it lives in its own async component behind <Suspense>.
-// That keeps the rest of the page prerendered while this part streams in on each visit.
-async function TileWall() {
-  // Opt into per-request rendering so the shuffle below changes on every refresh instead of being baked in at build time.
-  await connection();
-  const images = shuffle(LANDING_IMAGES);
-  const durations = shuffle(ROW_DURATIONS);
-
-  return (
-    <div className="absolute inset-0 flex items-center justify-center">
-      <div className="flex scale-110 -rotate-[24deg] flex-col gap-1">
-        {durations.map((duration, rowIndex) => (
-          <div key={rowIndex} className="flex">
-            <div
-              className="landing-track landing-track-right flex w-max"
-              style={{ animationDuration: `${duration}s` }}
-            >
-              {/* Four identical copies; the animation moves exactly one copy's width, so the loop is seamless and the screen stays full. */}
-              {[0, 1, 2, 3].map((copy) => (
-                <div key={copy} className="flex shrink-0 gap-1 pe-1">
-                  {Array.from({ length: TILES_PER_ROW }, (_, tileIndex) => {
-                    const slot = rowIndex * TILES_PER_ROW + tileIndex;
-                    // Walk the list across the whole wall so every image shows up; wrap when it runs out.
-                    const image = images[slot % images.length];
-                    return (
-                      <div
-                        key={tileIndex}
-                        className="relative size-28 shrink-0 overflow-hidden bg-sp-card lg:size-40"
-                      >
-                        <BlurUpImage
-                          src={`/landing/${image}`}
-                          alt=""
-                          sizes="(min-width: 1024px) 200px, 112px"
-                          className="object-cover"
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 export default function Home() {
   return (
-    // Under dir="rtl" the first flex child sits on the right, so the content column comes first in the DOM.
-    // The tile wall is a full-page background behind it on every screen size.
-    <div className="relative flex min-h-dvh w-full bg-sp-base text-sp-white">
-      {/* Above the tile wall. On desktop it is a dark glass panel that blurs the wall behind it. */}
-      <main className="relative z-10 flex w-full flex-col justify-center px-6 lg:w-1/2 lg:border-e lg:border-white/10 lg:bg-sp-base/90 lg:px-16 lg:backdrop-blur-2xl">
-        <div className="mx-auto flex w-full max-w-md flex-col gap-8">
-          <div className="flex items-center gap-2 self-start">
-            <LogoMark className="size-7" />
-            <span className="text-lg font-bold">سایپوتیفای</span>
+    <main className="relative min-h-dvh overflow-hidden">
+      <div aria-hidden="true" className="pointer-events-none absolute -end-48 top-1/3 size-[520px] rounded-full bg-sp-green/5 blur-3xl" />
+      <nav className="relative mx-auto flex h-24 max-w-[1400px] items-center justify-between gap-2 px-5 sm:px-8">
+        <Logo />
+        <Link className="inline-flex h-10 items-center gap-2 rounded-full border border-sp-border bg-sp-surface px-4 text-xs font-bold text-sp-near-white transition-colors hover:bg-sp-hover sm:px-5" href="/discover">
+          ورود به جمع <IconArrowLeft size={16} />
+        </Link>
+      </nav>
+      <div className="relative mx-auto grid max-w-[1400px] items-center gap-14 px-5 pt-10 pb-16 sm:px-8 lg:min-h-[calc(100svh-6rem)] lg:grid-cols-[1.05fr_0.95fr] lg:gap-20 lg:pt-0 lg:pb-24">
+        <section className="max-w-2xl">
+          <div className="inline-flex items-center gap-2 rounded-full border border-sp-border bg-sp-surface/70 px-3 py-2 text-xs font-bold text-sp-green sm:text-xs">
+            <span className="size-2 shrink-0 rounded-full bg-sp-green shadow-sp-brand" />
+            جمع فارسی‌زبان‌هایی که اسپاتیفای گوش می‌دهند
           </div>
-
-          <div className="flex flex-col gap-6">
-            <h1 className="text-3xl font-bold leading-tight lg:text-5xl">
-              اینجا موسیقی ما رو به هم وصل می‌کنه.
-            </h1>
-            <p className="text-sm leading-normal text-sp-secondary lg:text-base">
-              موسیقی گوش کن، سلیقه‌تو به اشتراک بذار و آدم‌های جدید پیدا کن.
-              اینجا جمع فارسی‌زبون شنونده‌های اسپاتیفایه.
-            </p>
+          <h1 className="mt-7 text-4xl leading-[1.35] font-black tracking-tight sm:text-5xl xl:text-[3.5rem]">
+            کسی را پیدا کن که
+            <span className="mt-1 block text-sp-green">مثل تو گوش می‌دهد.</span>
+          </h1>
+          <p className="mt-6 max-w-xl text-sm leading-8 text-sp-secondary sm:text-base">
+            سایپوتیفای با هنرمندهای مشترک و فعالیت اخیر، شنونده‌های هم‌سلیقه‌ات را پیدا می‌کند. آهنگ اینجا فقط بهانهٔ شروع یه دوستی خوبه.
+          </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Link className="sp-primary h-13 px-7" href="/discover">
+              <IconWaveform size={20} /> ورود با اسپاتیفای <IconArrowLeft size={16} />
+            </Link>
+            <a href="#how" className="inline-flex h-13 items-center justify-center rounded-full px-6 text-sm font-bold text-sp-near-white transition-colors hover:bg-sp-surface-mid">چطور کار می‌کند؟</a>
           </div>
-
-          <div className="flex flex-col gap-4">
-            <Button
-              variant="primary"
-              size="xl"
-              shape="pill"
-              block
-              // No auth in the MVP: this enters the app with the sample account.
-              href="/home"
-              iconEnd={
-                // Icon slot: add the Spotify icon here later.
-                <span aria-hidden="true" className="size-6" />
-              }
-            >
-              ورود با اسپاتیفای
-            </Button>
-            <p className="text-center text-xs leading-normal text-sp-secondary">
-              این نسخهٔ نمایشیه؛ فعلاً با یه حساب نمونه وارد می‌شی و به
-              اسپاتیفای وصل نمی‌شه.
-            </p>
+          <p className="mt-4 text-xs leading-5 text-sp-secondary">این نسخه نمایشی است؛ با یک حساب نمونه وارد می‌شوی و هنوز به اسپاتیفای وصل نمی‌شود.</p>
+          <div className="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-xs text-sp-secondary">
+            {["پیشنهاد بر اساس سلیقه", "شنونده‌های فعال", "بدون شلوغی و غریبه‌بازی"].map((text) => (
+              <span key={text} className="inline-flex items-center gap-2"><IconCheck size={16} className="text-sp-green" />{text}</span>
+            ))}
           </div>
-        </div>
-      </main>
-
-      <section
-        aria-hidden="true"
-        className="group/wall absolute inset-0 overflow-hidden bg-sp-base"
-      >
-        <Suspense fallback={null}>
-          <TileWall />
-        </Suspense>
-        {/* Desktop: a Spotify-green tint over the whole wall. It fades out while the cursor is over the wall. */}
-        <div className="pointer-events-none absolute inset-0 hidden transition-opacity duration-500 ease-out lg:block" />
-        {/* Dark overlay so the text stays readable over the wall on mobile. */}
-        <div className="absolute inset-0 bg-sp-base/90 lg:hidden" />
+        </section>
+        <Preview />
+      </div>
+      <section id="how" className="relative mx-auto grid max-w-[1200px] gap-3 border-t border-sp-border px-5 py-10 sm:grid-cols-3 sm:px-8">
+        {steps.map(({ icon: Icon, title, text }) => (
+          <div key={title} className="flex items-center gap-4 p-3">
+            <span className="sp-symbol size-11 rounded-2xl"><Icon size={20} /></span>
+            <div>
+              <h2 className="text-sm font-extrabold">{title}</h2>
+              <p className="mt-1 text-xs leading-5 text-sp-secondary">{text}</p>
+            </div>
+          </div>
+        ))}
       </section>
-    </div>
+    </main>
+  );
+}
+
+function Preview() {
+  const [featured, next] = [...listeners].sort((a, b) => b.match - a.match);
+  if (!featured) return null;
+  return (
+    <section className="relative mx-auto w-full min-w-0 max-w-[560px]">
+      <div aria-hidden="true" className="absolute -inset-8 rounded-[3rem] bg-sp-green/5 blur-2xl" />
+      <div className="sp-panel sp-feature relative rounded-[2rem] p-4 sm:p-6">
+        <div className="flex items-center justify-between px-1 pt-1 pb-5">
+          <div>
+            <p className="text-xs font-bold text-sp-green">پیشنهادهای امروز</p>
+            <p className="mt-1 text-xs text-sp-secondary">بر اساس سلیقه و فعالیت تو</p>
+          </div>
+          <span className="sp-symbol size-10 rounded-2xl"><IconSparkles size={20} /></span>
+        </div>
+        <FeaturedListener listener={featured} preview />
+        {next && (
+          <Link href={profileHref(next.user)} className="relative mx-3 -mt-1 flex items-center gap-3 rounded-b-3xl border border-t-0 border-sp-border bg-sp-surface/60 p-4 hover:bg-sp-hover sm:mx-6">
+            <UserAvatar user={next.user} />
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-bold">{next.user.displayName}</p>
+              <p className="mt-1 truncate text-xs text-sp-secondary"><bdi>{next.artists[0]}</bdi> و {fa(next.artists.length - 1)} هنرمند مشترک دیگر</p>
+            </div>
+            <span className="text-xs font-extrabold text-sp-green">{fa(next.match)}٪</span>
+          </Link>
+        )}
+      </div>
+      <div className="pointer-events-none absolute -start-3 -bottom-5 flex items-center gap-3 rounded-2xl border border-sp-border bg-sp-popover px-4 py-3 shadow-2xl sm:-start-7">
+        <span className="sp-symbol size-9"><FriendsIcon size={16} /></span>
+        <div>
+          <p className="text-xs font-extrabold">یه جمع تازه</p>
+          <p className="mt-0.5 text-xs text-sp-secondary">با یه آهنگ مشترک شروع می‌شه</p>
+        </div>
+      </div>
+    </section>
   );
 }

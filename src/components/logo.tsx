@@ -1,22 +1,22 @@
+import { IconWaveform } from "@kashi-ui/icons/react";
 import { cn } from "@/lib/format";
 
-/** Sapotify mark: four sound-wave bars on a green tile. */
-export function LogoMark({ className = "size-9" }: { className?: string }) {
+export function LogoMark({ className = "size-10" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 64 64" className={cn("shrink-0", className)} aria-hidden="true">
-      <rect width="64" height="64" rx="18" className="fill-sp-green" />
-      <g fill="none" strokeWidth="6" strokeLinecap="round" className="stroke-sp-on-green">
-        <path d="M18 27v10M28 19v26M38 24v16M48 29v6" />
-      </g>
-    </svg>
+    <span aria-hidden="true" className={cn("grid shrink-0 place-items-center rounded-xl bg-sp-green text-sp-on-green shadow-sp-brand", className)}>
+      <IconWaveform className="size-1/2" />
+    </span>
   );
 }
 
-export default function Logo({ compact = false, className }: { compact?: boolean; className?: string }) {
+export default function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <span className={cn("flex items-center gap-2.5", className)}>
+    <span className="flex items-center gap-3">
       <LogoMark />
-      {!compact && <span className="text-lg font-bold tracking-tight">سایپوتیفای</span>}
+      <span>
+        <span className="block text-lg font-black tracking-tight">سایپوتیفای</span>
+        {!compact && <span className="block text-xs text-sp-secondary">با هم گوش می‌دیم</span>}
+      </span>
     </span>
   );
 }

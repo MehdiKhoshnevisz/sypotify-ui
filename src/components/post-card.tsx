@@ -88,7 +88,7 @@ export function PostCard({
       {post.caption && (
         <p
           dir="auto"
-          className="mt-3 whitespace-pre-line text-[15px] leading-7 text-sp-near-white"
+          className="mt-3 whitespace-pre-line text-base leading-7 text-sp-near-white"
         >
           {post.caption}
         </p>

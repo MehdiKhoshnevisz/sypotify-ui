@@ -25,7 +25,7 @@ export function FollowButton({
 }) {
   const following = useIsFollowing(userId);
   const Icon = following ? FollowingIcon : FollowIcon;
-  const label = following ? "دنبال می‌کنی" : "دنبال کردن";
+  const label = following ? "دنبال می‌کنی" : "دنبال کن";
   const variant = following ? "secondary" : "primary";
   const iconSize = size === "sm" ? 16 : 18;
 
@@ -54,7 +54,7 @@ export function FollowButton({
           aria-pressed={following}
           onClick={() => toggleFollow(userId)}
           iconStart={<Icon size={iconSize} />}
-          className={cn(alwaysLabel ? undefined : "hidden sm:inline-flex", className)}
+          className={cn("font-extrabold", following && "border border-sp-border bg-sp-surface-mid text-sp-near-white hover:bg-sp-hover", !alwaysLabel && "hidden sm:inline-flex", className)}
         >
           {label}
         </Button>

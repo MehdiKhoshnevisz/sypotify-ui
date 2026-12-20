@@ -2,21 +2,31 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { IconActivity, IconBroadcast } from "@kashi-ui/icons/react";
 import { Skeleton } from "@kashi-ui/react";
 import { AlbumCover } from "./album-cover";
-import { PlayIcon } from "./icons";
+import { FriendsIcon, PlayIcon } from "./icons";
 import { UserAvatar, profileHref } from "./user-avatar";
-import { BRAND_MESSAGE } from "@/lib/mock-data";
+import { listeners } from "@/lib/listeners";
 import { findUser, isMe, likesFor, useHydrated, useLiked, useMe, usePosts, useUsers } from "@/lib/store";
 import { fa } from "@/lib/format";
 
-const PANEL = "rounded-sp-md bg-sp-surface/30 p-5 backdrop-blur-xl";
+const PANEL = "sp-panel p-5";
 
-export function ContextPanel() {
+/** Right column of the app shell. Content depends on the current page. */
+export function RightRail() {
+  const path = usePathname();
   return (
-    <aside aria-label="معرفی و پیشنهاد" className="sticky top-0 hidden h-dvh w-80 shrink-0 flex-col gap-4 overflow-y-auto py-8 xl:flex">
-      <MiniProfile />
-      <FeaturedTrack />
+    <aside aria-label="معرفی و پیشنهاد" className="sticky top-0 hidden h-dvh w-[350px] shrink-0 flex-col gap-4 overflow-y-auto px-6 py-6 [scrollbar-width:none] xl:flex">
+      {path === "/discover" ? (
+        <DiscoveryPanel />
+      ) : (
+        <>
+          <MiniProfile />
+          <FeaturedTrack />
+        </>
+      )}
     </aside>
   );
 }
@@ -36,7 +46,7 @@ function MiniProfile() {
           <p dir="ltr" className="truncate text-end text-xs text-sp-secondary">@{me.username}</p>
         </div>
       </div>
-      <div className="mt-4 flex items-center justify-between rounded-sp-md bg-sp-surface/30 px-4 py-3 text-sm">
+      <div className="mt-4 flex items-center justify-between rounded-sp-md bg-sp-surface-mid/60 px-3 py-3 text-xs">
         <span className="text-sp-secondary">آهنگ‌های به اشتراک گذاشته</span>
         {hydrated ? <span className="font-bold tabular-nums">{fa(count)}</span> : <Skeleton width={20} height={14} />}
       </div>
@@ -114,15 +124,44 @@ function FeaturedTrack() {
   );
 }
 
-/** Short intro to the app. Lives under the sidebar. */
-export function AboutCard() {
+function DiscoveryPanel() {
+  const popular = [...listeners].sort((a, b) => b.match - a.match).slice(0, 3);
   return (
-    <section className={PANEL}>
-      <h2 className="text-sm font-bold">سایپوتیفای چیه؟</h2>
-      <p className="mt-2 text-sm leading-7 text-sp-secondary">
-        یه شبکه‌ی کوچیک برای شنونده‌های فارسی‌زبون اسپاتیفای. آهنگی که دوست داری رو به اشتراک بذار، ببین بقیه چی گوش می‌دن، و از سلیقه‌ی هم لذت ببرید.
-      </p>
-      <p className="mt-3 border-t border-white/[0.07] pt-3 text-sm font-bold text-sp-near-white">{BRAND_MESSAGE}</p>
-    </section>
+    <div className="space-y-4">
+      <section className={PANEL}>
+        <h2 className="flex items-center gap-2 text-sm font-extrabold"><FriendsIcon size={20} className="text-sp-green" /> چرا این آدم‌ها؟</h2>
+        <p className="mt-3 text-xs leading-6 text-sp-secondary">پیشنهادها فقط بر اساس محبوبیت نیستند؛ دو چیز را با هم می‌سنجیم.</p>
+        <div className="mt-5 space-y-4">
+          {[
+            { icon: IconBroadcast, title: "سلیقهٔ مشترک", text: "هنرمندها و ژانرهایی که هر دو گوش می‌دهید." },
+            { icon: IconActivity, title: "فعالیت اخیر", text: "آدم‌هایی که این روزها واقعاً اینجایند." },
+          ].map(({ icon: Icon, title, text }) => (
+            <div key={title} className="flex gap-3">
+              <span className="sp-symbol size-9"><Icon size={16} /></span>
+              <div>
+                <h3 className="text-xs font-bold">{title}</h3>
+                <p className="mt-1 text-xs leading-5 text-sp-secondary">{text}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+      <section className={PANEL}>
+        <h2 className="text-sm font-extrabold">روی موج این هفته</h2>
+        <p className="mt-2 text-xs leading-5 text-sp-secondary">آهنگ‌هایی که شنونده‌های هم‌سلیقه‌ات گوش می‌دهند.</p>
+        <div className="mt-4 space-y-3">
+          {popular.map(({ track, user }, index) => (
+            <a key={user.id} href={track.spotifyUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 hover:text-sp-green">
+              <span className="w-4 text-xs font-bold text-sp-secondary">{fa(index + 1)}</span>
+              <AlbumCover track={track} sizes="40px" className="w-10 shrink-0 rounded-lg" />
+              <div className="min-w-0">
+                <p className="truncate text-xs font-bold"><bdi>{track.title}</bdi></p>
+                <p className="mt-0.5 truncate text-xs text-sp-secondary"><bdi>{track.artist}</bdi></p>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    </div>
   );
 }
