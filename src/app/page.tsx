@@ -44,7 +44,7 @@ export default function Home() {
         <Logo />
         <Link
           className="inline-flex h-10 items-center gap-2 rounded-full border border-sp-border bg-sp-surface px-4 text-xs font-bold text-sp-near-white transition-colors hover:bg-sp-hover sm:px-5"
-          href="/auth/login/spotify"
+          href="/auth/spotify/login"
         >
           ورود به جمع <IconArrowLeft size={16} />
         </Link>
@@ -76,8 +76,8 @@ export default function Home() {
             </a>
           </div>
           <p className="mt-4 text-xs leading-5 text-sp-secondary">
-            این نسخه نمایشی است؛ با یک حساب نمونه وارد می‌شوی و هنوز به
-            اسپاتیفای وصل نمی‌شود.
+            این نسخه نمایشی است؛ با حساب اسپاتیفای وارد می‌شوی، اما پیشنهادها و
+            آهنگ‌ها هنوز نمونه‌اند.
           </p>
           <div className="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-xs text-sp-secondary">
             {[

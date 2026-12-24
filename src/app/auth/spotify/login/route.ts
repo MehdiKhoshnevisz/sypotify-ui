@@ -19,6 +19,8 @@ export async function GET() {
     "user-read-email",
     "user-top-read",
     "user-read-recently-played",
+    "playlist-read-private",
+    "playlist-read-collaborative",
   ];
 
   const params = new URLSearchParams({

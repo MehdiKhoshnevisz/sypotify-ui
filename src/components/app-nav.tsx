@@ -7,11 +7,11 @@ import { IconMusicNote, IconWaveform } from "@kashi-ui/icons/react";
 import { cn, fa } from "@/lib/format";
 import { useFollowingOf, useMe } from "@/lib/store";
 import {
-  AlbumIcon,
   FollowingIcon,
   FriendsIcon,
   InviteIcon,
   LogoutIcon,
+  PlaylistIcon,
   UserIcon,
 } from "./icons";
 import Logo from "./logo";
@@ -22,7 +22,7 @@ const NAV = [
   { href: "/discover", label: "کشف دوستان", icon: FriendsIcon },
   { href: "/friends", label: "دوستان من", icon: FollowingIcon },
   { href: "/home", label: "جریان آهنگ‌ها", icon: IconWaveform },
-  { href: "/albums", label: "آلبوم‌های من", icon: AlbumIcon },
+  { href: "/playlists", label: "پلی‌لیست‌های من", icon: PlaylistIcon },
   { href: "/profile", label: "پروفایل من", icon: UserIcon },
 ];
 
@@ -94,12 +94,13 @@ export function Sidebar() {
             <span className="size-2 rounded-full bg-sp-green" /> نسخهٔ نمایشی
           </div>
           <p className="mt-2 text-xs leading-5 text-sp-secondary">
-            پیشنهادها با دادهٔ نمونه‌اند؛ اتصال واقعی اسپاتیفای هنوز فعال نیست.
+            ورود به اسپاتیفای واقعی است؛ پیشنهادها و پست‌ها با دادهٔ نمونه ساخته
+            می‌شوند.
           </p>
         </div>
         <button
           type="button"
-          onClick={openShare}
+          onClick={() => openShare()}
           className="sp-primary h-12 w-full"
         >
           <IconMusicNote size={16} /> اشتراک یک آهنگ
@@ -110,20 +111,12 @@ export function Sidebar() {
             className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-sp-card"
           >
             <UserAvatar user={me} />
-            <span className="min-w-0">
-              <span className="block truncate text-sm font-bold">
-                {me.displayName}
-              </span>
-              <bdi
-                dir="ltr"
-                className="block truncate text-xs text-sp-secondary"
-              >
-                @{me.username}
-              </bdi>
+            <span className="min-w-0 block truncate text-sm font-bold">
+              {me.displayName}
             </span>
           </Link>
           <Link
-            href="/"
+            href="/auth/spotify/logout"
             aria-label="خروج"
             title="خروج"
             className="grid size-9 place-items-center rounded-full text-sp-secondary hover:bg-sp-hover hover:text-sp-white"
@@ -145,7 +138,7 @@ export function MobileHeader() {
       </Link>
       <button
         type="button"
-        onClick={openShare}
+        onClick={() => openShare()}
         className="sp-primary h-10 px-4 font-bold shadow-none"
       >
         <IconMusicNote size={16} /> اشتراک آهنگ

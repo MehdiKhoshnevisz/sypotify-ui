@@ -11,7 +11,7 @@ export function ShareButton({ className }: { className?: string }) {
       variant="primary"
       shape="pill"
       size="lg"
-      onClick={openShare}
+      onClick={() => openShare()}
       iconStart={<ShareMusicIcon size={20} />}
       className={className}
     >

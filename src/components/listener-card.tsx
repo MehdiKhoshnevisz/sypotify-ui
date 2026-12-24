@@ -21,7 +21,7 @@ function ListenerInfo({ listener, preview }: { listener: Listener; preview: bool
             </span>
           </div>
           <p className={cn("mt-1 text-sp-secondary", preview ? "text-xs" : "text-xs")}>
-            {preview ? `${lastActive} فعال بوده` : <bdi dir="ltr">@{user.username}</bdi>}
+            {lastActive} فعال بوده
           </p>
         </div>
       </div>

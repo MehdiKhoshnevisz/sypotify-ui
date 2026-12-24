@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { IconArrowRight, IconBroadcast, IconCheck } from "@kashi-ui/icons/react";
+import { IconArrowRight, IconBroadcast, IconCheck, IconMusicNote } from "@kashi-ui/icons/react";
 import { Button, EmptyState, Skeleton } from "@kashi-ui/react";
 import { AlbumCover } from "./album-cover";
 import { EditProfileDialog } from "./edit-profile-dialog";
@@ -13,11 +14,25 @@ import { useOpenShare } from "./share-provider";
 import { UserAvatar, profileHref } from "./user-avatar";
 import { listeners, type Listener } from "@/lib/listeners";
 import { isMe, useFollowingOf, useHydrated, usePosts, useUsers } from "@/lib/store";
-import { fa } from "@/lib/format";
+import { cn, fa } from "@/lib/format";
+import type { SpotifyProfile, SpotifyStats, TopArtist } from "@/lib/spotify/api";
 import type { User } from "@/lib/types";
 
+export interface ProfileSpotifyData {
+  profile: SpotifyProfile;
+  stats: SpotifyStats;
+  topArtists: TopArtist[];
+}
+
 /** Profile page body. Without a username it shows the current user's own profile. */
-export function ProfileView({ username }: { username?: string }) {
+export function ProfileView({
+  username,
+  spotify,
+}: {
+  username?: string;
+  /** Live data from the signed-in Spotify account; only passed on the own-profile page. */
+  spotify?: ProfileSpotifyData;
+}) {
   const users = useUsers();
   const posts = usePosts();
   const hydrated = useHydrated();
@@ -66,12 +81,51 @@ export function ProfileView({ username }: { username?: string }) {
         user={user}
         own={own}
         listener={listener}
+        spotify={own ? spotify : undefined}
         postCount={hydrated ? userPosts.length : null}
         friendCount={hydrated ? friends.length : null}
         onEdit={onEdit}
       />
 
       {!own && listener && <ListenerDetails listener={listener} />}
+
+      {own && spotify && spotify.topArtists.length > 0 && (
+        <Section title="هنرمندان پرشنونده‌ات در اسپاتیفای">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {spotify.topArtists.map((artist) => (
+              <li key={artist.id}>
+                <a
+                  href={artist.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 rounded-2xl border border-sp-border bg-sp-surface p-3 transition-colors hover:bg-sp-hover"
+                >
+                  <span className="relative size-14 shrink-0 overflow-hidden rounded-full bg-sp-card">
+                    {artist.image ? (
+                      <Image src={artist.image} alt="" fill sizes="56px" className="object-cover" />
+                    ) : (
+                      <span className="grid size-full place-items-center text-lg font-black text-sp-secondary">
+                        {artist.name.slice(0, 1)}
+                      </span>
+                    )}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-bold">
+                      <bdi>{artist.name}</bdi>
+                    </span>
+                    {artist.genres.length > 0 && (
+                      <bdi className="mt-0.5 block truncate text-xs text-sp-secondary">
+                        {artist.genres.slice(0, 2).join(" · ")}
+                      </bdi>
+                    )}
+                  </span>
+                  <ExternalIcon size={16} className="shrink-0 text-sp-secondary" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
 
       <Section title={own ? "آهنگ‌های به‌اشتراک‌گذاشتهٔ من" : "آهنگ‌های به‌اشتراک‌گذاشته"}>
         {!hydrated ? (
@@ -91,7 +145,7 @@ export function ProfileView({ username }: { username?: string }) {
             }
             actions={
               own && (
-                <Button variant="primary" shape="pill" onClick={openShare}>
+                <Button variant="primary" shape="pill" onClick={() => openShare()}>
                   اشتراک آهنگ
                 </Button>
               )
@@ -152,24 +206,30 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function Stat({ icon, value, label }: { icon: ReactNode; value: number | null; label: string }) {
   return (
-    <div className="flex items-center gap-3">
-      <span className="sp-symbol size-11">{icon}</span>
-      <span>
+    <div className="flex shrink-0 items-center gap-2">
+      <span className="sp-symbol size-9">{icon}</span>
+      <span className="whitespace-nowrap">
         {value === null ? (
           <Skeleton width={24} height={18} />
         ) : (
-          <span className="block text-lg leading-6 font-black tabular-nums">{fa(value)}</span>
+          <span className="block text-base leading-5 font-black tabular-nums">{fa(value)}</span>
         )}
-        <span className="block text-xs text-sp-secondary">{label}</span>
+        <span className="block text-[11px] text-sp-secondary">{label}</span>
       </span>
     </div>
   );
 }
 
+const PLAN_LABELS: Record<string, string> = {
+  premium: "اسپاتیفای پریمیوم",
+  free: "اسپاتیفای فری",
+};
+
 function ProfileHeader({
   user,
   own,
   listener,
+  spotify,
   postCount,
   friendCount,
   onEdit,
@@ -177,10 +237,12 @@ function ProfileHeader({
   user: User;
   own: boolean;
   listener?: Listener;
+  spotify?: ProfileSpotifyData;
   postCount: number | null;
   friendCount: number | null;
   onEdit: () => void;
 }) {
+  const plan = spotify?.profile.product ? PLAN_LABELS[spotify.profile.product] : undefined;
   return (
     <section className="sp-panel sp-feature p-6 sm:p-8">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
@@ -188,17 +250,29 @@ function ProfileHeader({
 
         <div className="min-w-0 flex-1">
           {own && <p className="sp-label">پروفایل موسیقی تو</p>}
-          <div className={own ? "mt-2" : "flex flex-wrap items-center gap-3"}>
+          <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-2", own && "mt-2")}>
             <h1 className="text-2xl font-black sm:text-3xl">{user.displayName}</h1>
             {listener && (
               <span className="rounded-full bg-brand-subtle px-3 py-1 text-xs font-extrabold text-sp-green">
                 {fa(listener.match)}٪ هم‌سلیقه با تو
               </span>
             )}
+            {plan && (
+              <span className="rounded-full border border-sp-border bg-sp-surface-mid px-3 py-1 text-xs font-bold">
+                {plan}
+              </span>
+            )}
+            {spotify && (
+              <a
+                href={spotify.profile.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-sp-green hover:underline"
+              >
+                دیدن پروفایل در اسپاتیفای <ExternalIcon size={14} />
+              </a>
+            )}
           </div>
-          <p className="mt-1 text-sm text-sp-secondary">
-            <bdi dir="ltr">@{user.username}</bdi>
-          </p>
 
           {user.bio ? (
             <p dir="auto" className="mt-4 max-w-2xl text-base leading-8 text-sp-near-white">
@@ -224,8 +298,8 @@ function ProfileHeader({
               <Button variant="secondary" shape="pill" onClick={onEdit} iconStart={<EditIcon size={18} />}>
                 ویرایش پروفایل
               </Button>
-              {/* Mobile only: no auth in the MVP, so signing out returns to the landing page. */}
-              <Button variant="secondary" shape="pill" iconOnly aria-label="خروج" href="/" className="sm:hidden">
+              {/* Mobile only: the sidebar holds the same sign-out link on larger screens. */}
+              <Button variant="secondary" shape="pill" iconOnly aria-label="خروج" href="/auth/spotify/logout" className="sm:hidden">
                 <LogoutIcon size={18} />
               </Button>
             </>
@@ -233,9 +307,15 @@ function ProfileHeader({
         </div>
       </div>
 
-      <div className="mt-6 flex flex-wrap gap-x-10 gap-y-4 border-t border-sp-border pt-6">
-        <Stat icon={<ShareMusicIcon size={18} />} value={postCount} label="آهنگ به اشتراک گذاشته" />
-        <Stat icon={<FriendsIcon size={18} />} value={friendCount} label="دوست" />
+      <div className="mt-6 flex items-center gap-x-6 overflow-x-auto border-t border-sp-border pt-6 pb-1 [scrollbar-width:none]">
+        <Stat icon={<ShareMusicIcon size={16} />} value={postCount} label="آهنگ به اشتراک گذاشته" />
+        <Stat icon={<FriendsIcon size={16} />} value={friendCount} label="دوست" />
+        {spotify?.profile.followers !== undefined && (
+          <Stat icon={<UserIcon size={16} />} value={spotify.profile.followers} label="دنبال‌کننده در اسپاتیفای" />
+        )}
+        {spotify && spotify.stats.playlists !== null && (
+          <Stat icon={<IconMusicNote size={16} />} value={spotify.stats.playlists} label="پلی‌لیست" />
+        )}
       </div>
     </section>
   );

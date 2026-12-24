@@ -1,5 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import {
+  APP_ENTRY_PATH,
+  SESSION_COOKIE,
+  SESSION_MAX_AGE,
+  encodeSession,
+  sessionCookieOptions,
+  type SpotifySession,
+} from "@/lib/spotify/auth";
+
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
 
@@ -84,7 +93,29 @@ export async function GET(request: NextRequest) {
   // 3. Create an application session
   // 4. Set an HttpOnly session cookie
 
-  console.log("Spotify user:", JSON.stringify({ profile }));
+  const session: SpotifySession = {
+    user: {
+      id: profile.id,
+      displayName: profile.display_name ?? profile.id,
+      image: profile.images?.[0]?.url,
+      product: profile.product,
+      country: profile.country,
+    },
+    accessToken: tokens.access_token,
+    refreshToken: tokens.refresh_token,
+    expiresAt: Date.now() + (tokens.expires_in ?? 3600) * 1000,
+  };
 
-  return clearAuthCookies(NextResponse.redirect(`${appUrl}/`));
+  // Keep the session cookie alive as long as the refresh token (or an hour without one).
+  const sessionMaxAge = tokens.refresh_token ? SESSION_MAX_AGE : 60 * 60;
+
+  const response = clearAuthCookies(
+    NextResponse.redirect(`${appUrl}${APP_ENTRY_PATH}`),
+  );
+  response.cookies.set(
+    SESSION_COOKIE,
+    encodeSession(session),
+    sessionCookieOptions(sessionMaxAge),
+  );
+  return response;
 }

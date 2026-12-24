@@ -34,7 +34,7 @@ export function Feed() {
           title="هنوز کسی آهنگی نذاشته"
           description="اولین نفر باش؛ آهنگی که این روزا تکرارش می‌کنی رو به اشتراک بذار."
           actions={
-            <Button variant="primary" shape="pill" onClick={openShare}>
+            <Button variant="primary" shape="pill" onClick={() => openShare()}>
               اشتراک آهنگ
             </Button>
           }
@@ -63,7 +63,7 @@ function Composer() {
   return (
     <button
       type="button"
-      onClick={openShare}
+      onClick={() => openShare()}
       className="group sticky top-4 z-20 flex w-full items-center gap-3 rounded-3xl bg-sp-surface/35 p-3 text-start shadow-sp-elevated backdrop-blur-xl transition-[background-color,box-shadow] duration-300 hover:bg-sp-surface/55 sm:p-4 md:top-4"
     >
       <UserAvatar user={me} size="md" />

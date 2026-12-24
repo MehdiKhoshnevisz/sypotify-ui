@@ -11,7 +11,7 @@ export default function FriendsPage() {
     <>
       <PageHeader
         title="دوستان"
-        description="کسایی که دنبالشون می‌کنی."
+        description="آدم‌هایی از سایپوتیفای که اینجا دنبالشون کردی؛ هنرمندان اسپاتیفای اینجا حساب نمی‌شن."
         action={
           <Button href="/invite" variant="secondary" shape="pill" iconStart={<InviteIcon size={18} />}>
             دعوت از دوستان

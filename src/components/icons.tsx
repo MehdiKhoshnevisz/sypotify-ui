@@ -100,6 +100,16 @@ export function AlbumIcon(props: IconProps) {
   );
 }
 
+export function PlaylistIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M4 6h16M4 11h10M4 16h7" />
+      <path d="M18 17V9l3-1" />
+      <circle cx="16" cy="18" r="2" />
+    </Svg>
+  );
+}
+
 export function ShareMusicIcon(props: IconProps) {
   return (
     <Svg {...props}>

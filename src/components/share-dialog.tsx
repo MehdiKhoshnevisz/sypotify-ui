@@ -21,11 +21,25 @@ type Lookup =
 /** Result of the last async lookup, tagged with the track id it was for. */
 type Resolved = { trackId: string; track: Track } | { trackId: string; failed: true };
 
-export function ShareDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export function ShareDialog({
+  open,
+  onOpenChange,
+  initialTrack,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** When set, the dialog opens prefilled with this track instead of waiting for a pasted link. */
+  initialTrack?: Track;
+}) {
   const router = useRouter();
-  const [url, setUrl] = useState("");
+  // Remounted per open (see ShareProvider), so a seeded track only needs initial state.
+  const [url, setUrl] = useState(() => initialTrack?.spotifyUrl ?? "");
   const [caption, setCaption] = useState("");
-  const [resolved, setResolved] = useState<Resolved | null>(null);
+  const [resolved, setResolved] = useState<Resolved | null>(() => {
+    if (!initialTrack) return null;
+    const seed = parseSpotifyTrackLink(initialTrack.spotifyUrl);
+    return seed.ok ? { trackId: seed.trackId, track: initialTrack } : null;
+  });
   const [publishing, setPublishing] = useState(false);
   // Errors stay hidden while typing; they show after a pause, on blur, or on submit.
   const [showError, setShowError] = useState(false);
@@ -46,6 +60,8 @@ export function ShareDialog({ open, onOpenChange }: { open: boolean; onOpenChang
 
   useEffect(() => {
     if (!trackId) return;
+    // Already resolved (seeded from a playlist): keep the real track data.
+    if (resolved?.trackId === trackId) return;
     const controller = new AbortController();
     resolveTrack(trackId, controller.signal).then(
       (track) => setResolved({ trackId, track }),
@@ -55,7 +71,7 @@ export function ShareDialog({ open, onOpenChange }: { open: boolean; onOpenChang
       },
     );
     return () => controller.abort();
-  }, [trackId]);
+  }, [trackId, resolved]);
 
   // Show a format error once typing pauses, instead of on every keystroke.
   const invalid = lookup.status === "invalid";

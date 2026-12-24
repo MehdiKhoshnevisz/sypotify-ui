@@ -1,4 +1,4 @@
-import type { Album, Post, Track, User } from "./types";
+import type { Post, Track, User } from "./types";
 
 // Spotify search links always resolve, so mock tracks open something real without guessing track ids.
 export function spotifySearchUrl(artist: string, title: string) {
@@ -214,38 +214,3 @@ export function seedPosts(now: number): Post[] {
     createdAt: new Date(now - minutesAgo * 60_000).toISOString(),
   }));
 }
-
-function album(
-  id: string,
-  title: string,
-  artist: string,
-  year: number,
-  trackCount: number,
-  cover?: string,
-): Album {
-  return {
-    id,
-    title,
-    artist,
-    year,
-    trackCount,
-    cover: cover ? `/landing/${cover}` : undefined,
-    spotifyUrl: spotifySearchUrl(artist, title),
-  };
-}
-
-/** The signed-in user's albums. Placeholder data until the Spotify API is connected. */
-export const MY_ALBUMS: Album[] = [
-  album("al-adele-21", "21", "Adele", 2011, 11, "adele.jpeg"),
-  album("al-lana-born", "Born To Die", "Lana Del Rey", 2012, 12, "lana-del-ray.jpeg"),
-  album("al-weeknd-afterhours", "After Hours", "The Weeknd", 2020, 14, "theweekend.jpeg"),
-  album("al-radiohead-okc", "OK Computer", "Radiohead", 1997, 12, "radiohead.jpeg"),
-  album("al-billie-hmhas", "HIT ME HARD AND SOFT", "Billie Eilish", 2024, 10, "billie-eilish.jpeg"),
-  album("al-yegane-bahtGhol", "بهت قول می‌دم", "محسن یگانه", 2019, 9, "mohsen-yegane.jpeg"),
-  album("al-behnam-khoshbakhtam", "خوشبختم", "بهنام بانی", 2016, 8, "behnam-bani.jpeg"),
-  album("al-pinkfloyd-wywh", "Wish You Were Here", "Pink Floyd", 1975, 5, "pink-floyd.jpeg"),
-  album("al-shajarian-chera", "چرا رفتی", "همایون شجریان", 1989, 7),
-  album("al-dua-futurenostalgia", "Future Nostalgia", "Dua Lipa", 2020, 11, "dua-lipa.jpeg"),
-  album("al-anathema-ws", "Weather Systems", "Anathema", 2012, 10, "anathema.jpeg"),
-  album("al-shadmehr-ghadimiha", "قدیمی‌ها", "شادمهر عقیلی", 2015, 10, "shadmehr.jpeg"),
-];

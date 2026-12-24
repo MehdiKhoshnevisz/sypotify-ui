@@ -14,6 +14,8 @@ interface State {
   /** False during server render and hydration; components show skeletons until it flips. */
   hydrated: boolean;
   me: User;
+  /** Spotify account id that seeded `me`, so local profile edits survive reloads. */
+  spotifyId: string | null;
   posts: Post[];
   liked: string[];
   /** User ids the current user follows. */
@@ -23,6 +25,8 @@ interface State {
 interface Persisted {
   version: 1;
   me: User;
+  /** Optional so data saved before Spotify login existed still loads. */
+  spotifyId?: string;
   posts: Post[];
   liked: string[];
   /** Optional so data saved before follows existed still loads. */
@@ -36,6 +40,7 @@ const STORAGE_KEY = "sapotify:v1";
 const SERVER_STATE: State = {
   hydrated: false,
   me: DEFAULT_ME,
+  spotifyId: null,
   posts: seedPosts(0),
   liked: SEED_LIKED,
   following: SEED_MY_FOLLOWING,
@@ -53,6 +58,7 @@ function load(): State {
         return {
           hydrated: true,
           me: saved.me,
+          spotifyId: saved.spotifyId ?? null,
           posts: saved.posts,
           liked: saved.liked,
           following: saved.following ?? [],
@@ -62,7 +68,14 @@ function load(): State {
   } catch {
     // Corrupt or blocked storage: fall back to fresh seed data.
   }
-  return { hydrated: true, me: DEFAULT_ME, posts: seedPosts(Date.now()), liked: SEED_LIKED, following: SEED_MY_FOLLOWING };
+  return {
+    hydrated: true,
+    me: DEFAULT_ME,
+    spotifyId: null,
+    posts: seedPosts(Date.now()),
+    liked: SEED_LIKED,
+    following: SEED_MY_FOLLOWING,
+  };
 }
 
 function getState(): State {
@@ -77,6 +90,7 @@ function setState(next: State): boolean {
     const persisted: Persisted = {
       version: 1,
       me: next.me,
+      spotifyId: next.spotifyId ?? undefined,
       posts: next.posts,
       liked: next.liked,
       following: next.following,
@@ -138,7 +152,10 @@ export function useIsFollowing(userId: string) {
 
 const NO_IDS: string[] = [];
 
-/** The users someone follows: the current user's live list, or the sample list for anyone else. */
+/**
+ * The users someone follows: the current user's live list, or the sample list for anyone else.
+ * Only app users resolve here — followed artists from Spotify are never part of this list.
+ */
 export function useFollowingOf(userId: string): User[] {
   const ids = useStore((s) => (userId === CURRENT_USER_ID ? s.following : (SEED_FOLLOWING[userId] ?? NO_IDS)));
   const users = useUsers();
@@ -164,6 +181,26 @@ export function isMe(userId: string) {
 }
 
 // ---------- Actions ----------
+
+/**
+ * Seeds the current user from the signed-in Spotify account. Runs once per Spotify account,
+ * so later edits to the display name or avatar made in the profile dialog are kept.
+ */
+export function syncSpotifyUser(user: { id: string; displayName: string; image?: string }) {
+  const s = getState();
+  if (s.spotifyId === user.id) return;
+  setState({
+    ...s,
+    spotifyId: user.id,
+    me: {
+      ...s.me,
+      username: user.id,
+      displayName: user.displayName,
+      avatar: user.image,
+      bio: "",
+    },
+  });
+}
 
 /** Returns the new liked state. */
 export function toggleLike(postId: string): boolean {

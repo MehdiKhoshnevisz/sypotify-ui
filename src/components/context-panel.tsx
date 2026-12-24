@@ -43,7 +43,6 @@ function MiniProfile() {
         <UserAvatar user={me} size="lg" />
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold">{me.displayName}</p>
-          <p dir="ltr" className="truncate text-end text-xs text-sp-secondary">@{me.username}</p>
         </div>
       </div>
       <div className="mt-4 flex items-center justify-between rounded-sp-md bg-sp-surface-mid/60 px-3 py-3 text-xs">
